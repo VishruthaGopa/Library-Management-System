@@ -8,6 +8,7 @@ public class Book {
     Book(String title, String author){
         this.title = title;
         this.author = author;
+        this.status = "Available";
     }
 
     public String getTitle(){
