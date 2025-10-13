@@ -25,6 +25,7 @@ public class User {
     }
 
     public void borrowBook(Book book) {
+        borrowedBooks.add(book);
     }
 
 }

@@ -84,6 +84,7 @@ public class Library {
                 case "1":
                     output.println("You selected option 1: Borrow a book");
                     // TODO (UC-02)
+                    displayUserBookCount(user, output);
                     break;
                 case "2":
                     output.println("You selected option 2: Return a book");
@@ -124,7 +125,13 @@ public class Library {
         return userManager;
     }
 
-    public void displayUserBookCount(User user, PrintWriter writer) {
+    public void displayUserBookCount(User user, PrintWriter output) {
+        int count = user.getBorrowedBooksCount();
+        if (count == 1) {
+            output.println("You currently have 1 book borrowed.");
+        } else {
+            output.println("You currently have " + count + " books borrowed.");
+        }
     }
 
 
