@@ -1,5 +1,8 @@
 package org.example;
 
+import java.io.PrintWriter;
+import java.util.Scanner;
+
 public class Library {
     private Catalogue catalogue;
     private UserManager userManager;
@@ -20,11 +23,14 @@ public class Library {
         // RESP-02: System user accounts initialization
         userManager = new UserManager();
         userManager.initializeUsers();
-
-        // Print all users
-        for (int i = 0; i < userManager.getUserCount(); i++) {
-            User user = userManager.getUser(i);
-            System.out.println("User " + (i+1) + ": " + user.getUsername() + " (Borrowed books: " + user.getBorrowedBooksCount() + ")");
-        }
     }
+
+    public User authenticateUser(Scanner input, PrintWriter output) {
+        return null;
+    }
+
+    public User attemptAuthentication(Scanner input, PrintWriter output) {
+        return null;
+    }
+
 }

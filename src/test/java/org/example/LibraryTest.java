@@ -4,6 +4,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.Scanner;
+
+
 public class LibraryTest {
 
     // RESP-01
@@ -81,4 +86,67 @@ public class LibraryTest {
             assertFalse(user.getPassword().isEmpty(), "Password should not be empty");
         }
     }
+
+    // RESP-03
+    @Test
+    @DisplayName("RESP-03: Login prompt requests username and password")
+    void RESP_03_test_1() {
+        StringWriter output = new StringWriter();
+        Library library = new Library();
+        library.setUpLibrary();
+
+        Scanner input = new Scanner("testPrompt\ntest\n"); // empty input
+        library.attemptAuthentication(input, new PrintWriter(output));
+
+        String outputText = output.toString();
+        assertTrue(outputText.contains("Username:"), "Should prompt for username");
+        assertTrue(outputText.contains("Password:"), "Should prompt for password");
+    }
+
+    @Test
+    @DisplayName("RESP-03: Display success message and return user object when credentials are valid")
+    void RESP_03_test_2() {
+        StringWriter output = new StringWriter();
+        Library library = new Library();
+        library.setUpLibrary();
+
+        Scanner input = new Scanner("vish\nvish123\n");
+        User authenticatedUser = library.attemptAuthentication(input, new PrintWriter(output));
+        String outputText = output.toString();
+
+        assertNotNull(authenticatedUser);
+        assertEquals("vish", authenticatedUser.getUsername());
+        assertTrue(outputText.contains("Login successful"));
+    }
+
+    @Test
+    @DisplayName("RESP-03: Prompts for retry when credentials are invalid")
+    void RESP_03_test_3() {
+        StringWriter output = new StringWriter();
+        PrintWriter writer = new PrintWriter(output);
+
+        Library library = new Library();
+        library.setUpLibrary();
+
+        Scanner input = new Scanner(
+                "bob\nwrongpassword\n" +  // first attempt (fail)
+                "vish\nvish123\n"    // second attempt (success)
+        );
+
+        // Call authenticateUser which retries until login is successful
+        User authenticatedUser = library.authenticateUser(input, writer);
+        String outputText = output.toString();
+
+        // Check that the user is eventually authenticated
+        assertNotNull(authenticatedUser);
+        assertEquals("vish", authenticatedUser.getUsername());
+
+        // Check that username/password prompts is displayed 2 times
+        int usernamePromptCount = outputText.split("Username:").length - 1;
+        int passwordPromptCount = outputText.split("Password:").length - 1;
+        assertEquals(2, usernamePromptCount);
+        assertEquals(2, passwordPromptCount);
+    }
+
+
 }
