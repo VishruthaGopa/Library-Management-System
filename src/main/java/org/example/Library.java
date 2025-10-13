@@ -11,39 +11,33 @@ public class Library {
     //MAIN FUNCTION
     public static void main(String[] args) {
         System.out.println("---- Library Management System ----");
-
         Library library = new Library();
         library.setUpLibrary();
-
         Scanner input = new Scanner(System.in);
         PrintWriter output = new PrintWriter(System.out, true);
 
         User user = library.authenticateUser(input, output);
+        library.startUserSession(user, input, output);
 
         input.close();
-
     }
 
     public void setUpLibrary() {
-        // RESP-01: System book collection initialization
         InitializeLibrary libraryInitializer = new InitializeLibrary();
         catalogue = libraryInitializer.initializeLibrary();
 
-        // RESP-02: System user accounts initialization
         userManager = new UserManager();
         userManager.initializeUsers();
     }
 
     public User authenticateUser(Scanner input, PrintWriter output) {
         User authenticatedUser = null;
-
         while (authenticatedUser == null) {
             authenticatedUser = attemptAuthentication(input, output);
             if (authenticatedUser == null) {
                 output.println("Invalid credentials. Please try again.");
             }
         }
-
         return authenticatedUser;
     }
 
@@ -78,12 +72,49 @@ public class Library {
     }
 
     public void startUserSession(User user, Scanner input, PrintWriter output) {
+        this.currentUser = user;
+        boolean sessionActive = true;
+
+        while (sessionActive) {
+            displayUserMenu(output);
+            String userChoice = input.nextLine();
+            output.flush();
+
+            switch (userChoice) {
+                case "1":
+                    output.println("You selected option 1: Borrow a book");
+                    // TODO (UC-02)
+                    break;
+                case "2":
+                    output.println("You selected option 2: Return a book");
+                    // TODO (UC-03)
+                    break;
+                case "3":
+                    output.println("You selected option 3: Logout");
+                    sessionActive = false;
+                    // TODO (UC-04)
+                    break;
+                default:
+                    output.println("Invalid option. Please choose 1, 2, or 3.");
+                    break;
+            }
+        }
+
     }
+
+    public void displayUserMenu(PrintWriter output) {
+        output.println("\n=== LIBRARY MENU ===");
+        output.println("1. Borrow a book");
+        output.println("2. Return a book");
+        output.println("3. Logout");
+        output.print("Choose an option (1-3): ");
+        output.flush();
+    }
+
 
     public User getCurrentUser() {
         return currentUser;
     }
-
 
 
 }
