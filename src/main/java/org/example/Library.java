@@ -6,6 +6,7 @@ import java.util.Scanner;
 public class Library {
     private Catalogue catalogue;
     private UserManager userManager;
+    private User currentUser;
 
     //MAIN FUNCTION
     public static void main(String[] args) {
@@ -75,5 +76,14 @@ public class Library {
         }
         return null;
     }
+
+    public void startUserSession(User user, Scanner input, PrintWriter output) {
+    }
+
+    public User getCurrentUser() {
+        return currentUser;
+    }
+
+
 
 }

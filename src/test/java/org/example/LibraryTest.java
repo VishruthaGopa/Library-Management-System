@@ -161,5 +161,56 @@ public class LibraryTest {
         assertEquals(2, passwordPromptCount);
     }
 
+    // RESP-04
+    @Test
+    @DisplayName("RESP-04: Display user menu options after starting user session")
+    void RESP_04_test_1() {
+        StringWriter output = new StringWriter();
+        PrintWriter writer = new PrintWriter(output);
+        Library library = new Library();
+        library.setUpLibrary();
+
+        UserManager userManager = new UserManager();
+        userManager.initializeUsers();
+        User testUser = userManager.getUser(2); // Get third user
+        Scanner input = new Scanner("3");
+
+        // Start user session which displays the menu
+        library.startUserSession(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertNotNull(library.getCurrentUser());
+        assertEquals("bob", library.getCurrentUser().getUsername());
+
+        assertTrue(outputText.contains("Borrow a book"));
+        assertTrue(outputText.contains("Return a book"));
+        assertTrue(outputText.contains("Logout"));
+        assertTrue(outputText.contains("Choose an option"));
+    }
+
+    @Test
+    @DisplayName("RESP-04: Rejects invalid menu selections and prompts user again")
+    void RESP_04_test_2() {
+        StringWriter output = new StringWriter();
+        PrintWriter writer = new PrintWriter(output);
+        Library library = new Library();
+        library.setUpLibrary();
+
+        UserManager userManager = new UserManager();
+        userManager.initializeUsers();
+        User testUser = userManager.getUser(2);
+
+        // Test invalid input first followed by valid input (logout)
+        Scanner input = new Scanner("invalid\n3\n");
+
+        library.startUserSession(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Invalid option. Please choose 1, 2, or 3."));
+    }
+
+
 
 }
