@@ -134,5 +134,8 @@ public class Library {
         }
     }
 
+    public void displayFullCatalogue(PrintWriter output) {
+    }
+
 
 }

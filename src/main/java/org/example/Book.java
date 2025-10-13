@@ -4,11 +4,13 @@ public class Book {
     String title;
     String author;
     String status;
+    String dueDate;
 
     Book(String title, String author){
         this.title = title;
         this.author = author;
         this.status = "Available";
+        this.dueDate = null;
     }
 
     public String getTitle(){
@@ -21,5 +23,13 @@ public class Book {
 
     public String getStatus() {
         return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public void setDueDate(String dueDate) {
+        this.dueDate = dueDate;
     }
 }

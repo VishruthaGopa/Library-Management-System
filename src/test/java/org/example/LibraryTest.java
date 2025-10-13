@@ -214,5 +214,75 @@ public class LibraryTest {
         assertTrue(outputText.contains("You currently have 2 books borrowed."));
     }
 
+    // RESP-06
+    @Test
+    @DisplayName("RESP-06: Catalogue displays all 20 books")
+    void RESP_06_test_1() {
+        library.displayFullCatalogue(writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        //should be 20 lines for books
+        long count = outputText.lines().filter(line -> line.matches("\\s*\\d+\\s+\\|.*")).count();
+        assertEquals(20, count);
+    }
+
+    @Test
+    @DisplayName("RESP-06: Display all books with title, author, and status")
+    void RESP_06_test_2() {
+        library.displayFullCatalogue(writer);
+        writer.flush();
+
+        String outputText = output.toString();
+
+        String[] lines = outputText.split("\n");
+        String firstBookLine = null;
+        for (String line : lines) {
+            if (line.startsWith("1 ")) { //which starts with ID of 1
+                firstBookLine = line.trim();
+                break;
+            }
+        }
+
+        assertNotNull(firstBookLine);
+
+        // Check that it contains correct info
+        Book firstBook = library.getCatalogue().getBook(0);
+        assertTrue(firstBookLine.contains(firstBook.getTitle()));
+        assertTrue(firstBookLine.contains(firstBook.getAuthor()));
+        assertTrue(firstBookLine.contains(firstBook.getStatus()));
+    }
+
+    @Test
+    @DisplayName("RESP-06: Catalogue shows checked out status with due date when applicable")
+    void RESP_06_test_3() {
+        // mark a book as checked out and set a due date
+        Book book = catalogue.getBook(0);
+        book.setStatus("Checked Out");
+        book.setDueDate("2025-10-28");
+
+        library.displayFullCatalogue(writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Checked Out"));
+        assertTrue(outputText.contains("Due: 2025-10-28"));
+    }
+
+    @Test
+    @DisplayName("RESP-06: Catalogue shows on hold status correctly")
+    void RESP_06_test_4() {
+        // mark a book as being on hold
+        Book book = catalogue.getBook(1);
+        book.setStatus("On Hold");
+
+        library.displayFullCatalogue(writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("On Hold"), "Should show on hold status");
+        assertFalse(outputText.contains("Due:"));
+    }
+
 
 }
