@@ -9,6 +9,17 @@ public class Library {
         InitializeLibrary libraryInitializer = new InitializeLibrary();
         Catalogue catalogue = libraryInitializer.initializeLibrary();
 
+        // RESP-02: System user accounts initialization
+        UserManager userManager = new UserManager();
+        userManager.initializeUsers();
+
+        // Print all users
+        for (int i = 0; i < userManager.getUserCount(); i++) {
+            User user = userManager.getUser(i);
+            System.out.println("User " + (i+1) + ": " + user.getUsername() + " (Borrowed books: " + user.getBorrowedBooksCount() + ")");
+        }
+
+
     }
 
 }

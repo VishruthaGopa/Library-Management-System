@@ -5,17 +5,20 @@ public class UserManager {
     private ArrayList<User> users;
 
     public UserManager() {
-        users = new ArrayList<>();
+        users = new ArrayList<User>();
     }
 
     public void initializeUsers() {
+        users.add(new User("user", "pwd"));
+        users.add(new User("vish", "vish123"));
+        users.add(new User("bob", "bob123"));
     }
 
     public int getUserCount() {
-        return 0;
+        return users.size();
     }
 
     public User getUser(int index) {
-        return new User("", "");
+        return users.get(index);
     }
 }

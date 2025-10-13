@@ -20,6 +20,6 @@ public class User {
     }
 
     public int getBorrowedBooksCount() {
-        return -1;
+        return borrowedBooksCount;
     }
 }
