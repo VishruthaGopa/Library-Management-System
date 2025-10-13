@@ -85,6 +85,8 @@ public class Library {
                     output.println("You selected option 1: Borrow a book");
                     // TODO (UC-02)
                     displayUserBookCount(user, output);
+                    displayFullCatalogue(output);
+
                     break;
                 case "2":
                     output.println("You selected option 2: Return a book");
@@ -135,6 +137,21 @@ public class Library {
     }
 
     public void displayFullCatalogue(PrintWriter output) {
+        output.println("\n=== LIBRARY CATALOGUE ===");
+        output.println(String.format("%-4s | %-35s | %-20s | %-15s",
+                "ID", "Title", "Author", "Status"));
+        output.println("--------------------------------------------------------------------------");
+
+        for (int i = 0; i < catalogue.getCatalogueSize(); i++) {
+            Book book = catalogue.getBook(i);
+            String displayStatus = book.getDisplayStatus();
+
+            output.println(String.format("%-4d | %-35s | %-20s | %-15s",
+                    (i + 1), book.getTitle(), book.getAuthor(), displayStatus));
+        }
+
+        output.flush();
+
     }
 
 

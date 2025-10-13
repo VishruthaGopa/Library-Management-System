@@ -32,4 +32,12 @@ public class Book {
     public void setDueDate(String dueDate) {
         this.dueDate = dueDate;
     }
+
+    public String getDisplayStatus() {
+        if ("Checked Out".equals(status) && dueDate != null) {
+            return status + " (Due: " + dueDate + ")";
+        }
+        return status;
+    }
+
 }
