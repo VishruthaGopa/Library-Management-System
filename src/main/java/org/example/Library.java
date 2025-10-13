@@ -116,5 +116,14 @@ public class Library {
         return currentUser;
     }
 
+    public Catalogue getCatalogue() {
+        return catalogue;
+    }
+
+    public UserManager getUserManager() {
+        return userManager;
+    }
+
+
 
 }

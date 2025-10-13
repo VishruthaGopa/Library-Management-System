@@ -3,6 +3,7 @@ package org.example;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.BeforeEach;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -10,26 +11,36 @@ import java.util.Scanner;
 
 
 public class LibraryTest {
+    private Library library;
+    private UserManager userManager;
+    private Catalogue catalogue;
+
+    private StringWriter output;
+    private PrintWriter writer;
+
+    @BeforeEach
+    void setUp() {
+        library = new Library();
+        library.setUpLibrary();
+
+        userManager = library.getUserManager();
+        catalogue = library.getCatalogue();
+
+        output = new StringWriter();
+        writer = new PrintWriter(output);
+    }
 
     // RESP-01
     @Test
     @DisplayName("RESP-01: Check library catalogue size is 20")
     void RESP_01_test_01(){
-        InitializeLibrary library = new InitializeLibrary();
-        Catalogue catalogue = library.initializeLibrary();
-
         int size = catalogue.getCatalogueSize();
-
         assertEquals(20, size);
     }
 
     @Test
     @DisplayName("RESP-01: Check library catalogue for valid book numbers 1, 10 and 20 for correct titles and authors.")
     void RESP_01_test_02(){
-
-        InitializeLibrary library = new InitializeLibrary();
-        Catalogue catalogue = library.initializeLibrary();
-
         // Test first book (index 0)
         Book firstBook = catalogue.getBook(0);
         assertEquals("Great Gatsby", firstBook.getTitle());
@@ -49,9 +60,6 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-01: Check if all books initially have 'Available' status")
     void RESP_01_test_3() {
-        InitializeLibrary libraryInitializer = new InitializeLibrary();
-        Catalogue catalogue = libraryInitializer.initializeLibrary();
-
         for (int i = 0; i < catalogue.getCatalogueSize(); i++) {
             Book book = catalogue.getBook(i);
             assertEquals("Available", book.getStatus());
@@ -63,9 +71,6 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-02: Check system initializes exactly 3 user accounts")
     void RESP_02_test_1() {
-        UserManager userManager = new UserManager();
-        userManager.initializeUsers();
-
         int userCount = userManager.getUserCount();
         assertEquals(3, userCount);
     }
@@ -73,9 +78,6 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-02: Check all users have 0 borrowed books initially")
     void RESP_02_test_2() {
-        UserManager userManager = new UserManager();
-        userManager.initializeUsers();
-
         // Test that all 3 users have 0 borrowed books
         for (int i = 0; i < 3; i++) {
             User user = userManager.getUser(i);
@@ -87,9 +89,6 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-02: Check user accounts have valid usernames and passwords")
     void RESP_02_test_3() {
-        UserManager userManager = new UserManager();
-        userManager.initializeUsers();
-
         // Make sure that usernames and passwords are not null or empty
         for (int i = 0; i < 3; i++) {
             User user = userManager.getUser(i);
@@ -104,12 +103,8 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-03: Login prompt requests username and password")
     void RESP_03_test_1() {
-        StringWriter output = new StringWriter();
-        Library library = new Library();
-        library.setUpLibrary();
-
         Scanner input = new Scanner("testPrompt\ntest\n"); // empty input
-        library.attemptAuthentication(input, new PrintWriter(output));
+        library.attemptAuthentication(input, writer);
 
         String outputText = output.toString();
         assertTrue(outputText.contains("Username:"), "Should prompt for username");
@@ -119,12 +114,8 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-03: Display success message and return user object when credentials are valid")
     void RESP_03_test_2() {
-        StringWriter output = new StringWriter();
-        Library library = new Library();
-        library.setUpLibrary();
-
         Scanner input = new Scanner("vish\nvish123\n");
-        User authenticatedUser = library.attemptAuthentication(input, new PrintWriter(output));
+        User authenticatedUser = library.attemptAuthentication(input, writer);
         String outputText = output.toString();
 
         assertNotNull(authenticatedUser);
@@ -135,12 +126,6 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-03: Prompts for retry when credentials are invalid")
     void RESP_03_test_3() {
-        StringWriter output = new StringWriter();
-        PrintWriter writer = new PrintWriter(output);
-
-        Library library = new Library();
-        library.setUpLibrary();
-
         Scanner input = new Scanner(
                 "bob\nwrongpassword\n" +  // first attempt (fail)
                 "vish\nvish123\n"    // second attempt (success)
@@ -165,13 +150,6 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-04: Display user menu options after starting user session")
     void RESP_04_test_1() {
-        StringWriter output = new StringWriter();
-        PrintWriter writer = new PrintWriter(output);
-        Library library = new Library();
-        library.setUpLibrary();
-
-        UserManager userManager = new UserManager();
-        userManager.initializeUsers();
         User testUser = userManager.getUser(2); // Get third user
         Scanner input = new Scanner("3");
 
@@ -192,13 +170,6 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-04: Rejects invalid menu selections and prompts user again")
     void RESP_04_test_2() {
-        StringWriter output = new StringWriter();
-        PrintWriter writer = new PrintWriter(output);
-        Library library = new Library();
-        library.setUpLibrary();
-
-        UserManager userManager = new UserManager();
-        userManager.initializeUsers();
         User testUser = userManager.getUser(2);
 
         // Test invalid input first followed by valid input (logout)
