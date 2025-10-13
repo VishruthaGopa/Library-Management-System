@@ -46,6 +46,19 @@ public class LibraryTest {
         assertEquals("George Orwell", twentiethBook.getAuthor());
     }
 
+    @Test
+    @DisplayName("RESP-01: Check if all books initially have 'Available' status")
+    void RESP_01_test_3() {
+        InitializeLibrary libraryInitializer = new InitializeLibrary();
+        Catalogue catalogue = libraryInitializer.initializeLibrary();
+
+        for (int i = 0; i < catalogue.getCatalogueSize(); i++) {
+            Book book = catalogue.getBook(i);
+            assertEquals("Available", book.getStatus());
+        }
+    }
+
+
     // RESP-02
     @Test
     @DisplayName("RESP-02: Check system initializes exactly 3 user accounts")

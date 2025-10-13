@@ -3,6 +3,7 @@ package org.example;
 public class Book {
     String title;
     String author;
+    String status;
 
     Book(String title, String author){
         this.title = title;
@@ -17,5 +18,7 @@ public class Book {
         return author;
     }
 
-
+    public String getStatus() {
+        return status;
+    }
 }
