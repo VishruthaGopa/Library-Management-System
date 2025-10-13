@@ -1,14 +1,15 @@
 package org.example;
+import java.util.ArrayList;
 
 public class User {
     private String username;
     private String password;
-    private int borrowedBooksCount;
+    private ArrayList<Book> borrowedBooks;
 
     public User(String username, String password) {
         this.username = username;
         this.password = password;
-        this.borrowedBooksCount = 0;
+        this.borrowedBooks = new ArrayList<>();
     }
 
     public String getUsername() {
@@ -20,6 +21,10 @@ public class User {
     }
 
     public int getBorrowedBooksCount() {
-        return borrowedBooksCount;
+        return borrowedBooks.size();
     }
+
+    public void borrowBook(Book book) {
+    }
+
 }

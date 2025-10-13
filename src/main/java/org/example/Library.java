@@ -124,6 +124,8 @@ public class Library {
         return userManager;
     }
 
+    public void displayUserBookCount(User user, PrintWriter writer) {
+    }
 
 
 }

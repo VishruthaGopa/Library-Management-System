@@ -182,6 +182,37 @@ public class LibraryTest {
         assertTrue(outputText.contains("Invalid option. Please choose 1, 2, or 3."));
     }
 
+    // RESP-05
+    @Test
+    @DisplayName("RESP-05: Display borrower's current book count when user has 0 books")
+    void RESP_05_test_1() {
+        User testUser = userManager.getUser(0); // should have 0 books initially
+
+        library.displayUserBookCount(testUser, writer);
+        writer.flush();
+
+        String outputText = output.toString();
+        assertTrue(outputText.contains("You currently have 0 books borrowed."));
+    }
+
+    @Test
+    @DisplayName("RESP-05: Display borrower's current book count when user has 2 books")
+    void RESP_05_test_2() {
+        User testUser = userManager.getUser(1);
+
+        // User borrows 2 books from the catalogue
+        Book book1 = catalogue.getBook(0);
+        Book book2 = catalogue.getBook(1);
+
+        testUser.borrowBook(book1);
+        testUser.borrowBook(book2);
+
+        library.displayUserBookCount(testUser, writer);
+        writer.flush();
+
+        String outputText = output.toString();
+        assertTrue(outputText.contains("You currently have 2 books borrowed."));
+    }
 
 
 }
