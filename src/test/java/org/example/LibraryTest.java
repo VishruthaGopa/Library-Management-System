@@ -9,6 +9,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Scanner;
 
+import java.time.LocalDate;
 
 public class LibraryTest {
     private Library library;
@@ -446,6 +447,33 @@ public class LibraryTest {
         assertTrue(outputText.contains("3-book borrowing limit"));
         assertTrue(outputText.contains("place a hold"));
         assertTrue(outputText.contains("Hold placed successfully"));
+    }
+
+    // RESP-09
+    @Test
+    @DisplayName("RESP-09: Records due date and borrower correctly")
+    void RESP_09_test_1() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(2);
+
+        book.borrowBook(testUser);
+
+        assertEquals(testUser, book.getCurrentBorrower());
+        assertEquals(LocalDate.now().plusDays(14).toString(), book.getDueDate());
+    }
+
+    @Test
+    @DisplayName("RESP-09: Calculate 14-day due date from a fixed current date and make sure it is YYYY-MM-DD string format")
+    void RESP_09_test_2() {
+        Book book = catalogue.getBook(2);
+        // hardcoded current date
+        LocalDate currentDate = LocalDate.of(2025, 10, 10);
+
+        // expected due date string
+        String expectedDueDate = "2025-10-24";
+
+        String actualDueDate = book.calculateDueDate(currentDate);
+        assertEquals(expectedDueDate, actualDueDate);
     }
 
 }

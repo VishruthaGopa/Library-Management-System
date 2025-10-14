@@ -1,6 +1,7 @@
 package org.example;
 import java.util.Queue;
 import java.util.LinkedList;
+import java.time.LocalDate;
 
 public class Book {
     String title;
@@ -29,6 +30,10 @@ public class Book {
 
     public String getStatus() {
         return status;
+    }
+
+    public String getDueDate() {
+        return dueDate;
     }
 
     public void setStatus(String status) {
@@ -71,6 +76,14 @@ public class Book {
 
     public User getCurrentBorrower() {
         return currentBorrower;
+    }
+
+    public String calculateDueDate(LocalDate borrowDate) {
+        return LocalDate.now().toString();
+    }
+
+    public void borrowBook(User user) {
+        this.dueDate = null;
     }
 
 }
