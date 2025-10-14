@@ -318,11 +318,11 @@ public class LibraryTest {
     }
 
     @Test
-    @DisplayName("RESP-07: Handle invalid book number selection")
+    @DisplayName("RESP-07: Handle invalid numeric book number selection")
     void RESP_07_test_3() {
         User testUser = userManager.getUser(0);
 
-        Scanner input = new Scanner("23\n"); //invalid book no. (out-of-range)
+        Scanner input = new Scanner("23\n"); //invalid book no. (out of range)
 
         boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
         writer.flush();

@@ -86,6 +86,7 @@ public class Library {
                     // TODO (UC-02)
                     displayUserBookCount(user, output);
                     displayFullCatalogue(output);
+                    processBookSelectionAndConfirmation(user, input, output);
                     break;
                 case "2":
                     output.println("You selected option 2: Return a book");
@@ -154,7 +155,48 @@ public class Library {
     }
 
     public boolean processBookSelectionAndConfirmation(User user, Scanner input, PrintWriter output) {
-        return false;
+        // select one book
+        output.print("Enter book number to borrow (1-20): ");
+        output.flush();
+        String bookNumSelection = input.nextLine();
+
+        //validate the book number selection
+        Book selectedBook = validateBookSelection(bookNumSelection);
+        if (selectedBook == null) {
+            output.println("Invalid book selection. Please try again.");
+            return false;
+        }
+
+        //  display borrowing details for confirmation
+        output.println("\n=== BORROWING CONFIRMATION ===");
+        output.println("Selected Book: " + selectedBook.getTitle() + " by " + selectedBook.getAuthor());
+        output.println("Loan Period: 14 days");
+        output.print("Confirm borrowing? (yes/no): ");
+        output.flush();
+
+        // confirms borrowing transaction
+        String confirmation = input.nextLine().trim().toLowerCase();
+
+        if ("yes".equals(confirmation) || "y".equals(confirmation)) {
+            output.println("Book borrowed successfully!");
+            return true;
+        } else {
+            output.println("Borrowing cancelled.");
+            return false;
+        }
     }
 
+    private Book validateBookSelection(String selection) {
+        int bookNumber;
+        try {
+            bookNumber = Integer.parseInt(selection);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (bookNumber >= 1 && bookNumber <= catalogue.getCatalogueSize()) {
+            return catalogue.getBook(bookNumber - 1);
+        }
+
+        return null;
+    }
 }
