@@ -286,7 +286,7 @@ public class LibraryTest {
 
     // RESP-07
     @Test
-    @DisplayName("RESP-07: Process valid book selection and user confirmation with correct book")
+    @DisplayName("RESP-07: Process valid available book selection and user confirmation with correct book")
     void RESP_07_test_1() {
         User testUser = userManager.getUser(0);
         Scanner input = new Scanner("10\nyes\n"); //select book 10 (The Hobbit) and then confirm
@@ -344,6 +344,110 @@ public class LibraryTest {
 
         assertFalse(result);
         assertTrue(outputText.contains("Invalid book selection"));
+    }
+
+    // RESP-08
+    @Test
+    @DisplayName("RESP-08: FIFO hold queue works correctly")
+    void RESP_08_test_1() {
+        User user1 = userManager.getUser(0);
+        User user2 = userManager.getUser(1);
+        Book book = catalogue.getBook(0);
+
+        //set book as checked out
+        book.setStatus("Checked Out");
+        book.setCurrentBorrower(userManager.getUser(2));
+
+        // both users place holds
+        book.addHold(user1);
+        book.addHold(user2);
+
+        assertEquals(2, book.getHoldQueueSize());
+        assertEquals(user1, book.getNextHolder());
+    }
+
+    @Test
+    @DisplayName("RESP-08: Offer hold when book is checked out by another user")
+    void RESP_08_test_2() {
+        User testUser = userManager.getUser(0);
+        User otherUser = userManager.getUser(1);
+        Book checkedOutBook = catalogue.getBook(0);
+
+        // mark the book as being checked out by another user
+        checkedOutBook.setStatus("Checked Out");
+        checkedOutBook.setCurrentBorrower(otherUser);
+
+        Scanner input = new Scanner("1\nyes\n"); //select checked out book and accept hold
+        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertFalse(result);
+        assertTrue(outputText.contains("This book is currently unavailable"));
+        assertTrue(outputText.contains("Would you like to place a hold?"));
+        assertTrue(outputText.contains("Hold placed successfully"));
+    }
+
+    @Test
+    @DisplayName("RESP-08: User cannot place hold if they already have a hold on the book")
+    void RESP_08_test_3() {
+        User testUser = userManager.getUser(0);
+        Book heldBook = catalogue.getBook(0);
+
+        // make the user already have a hold on this book
+        heldBook.setStatus("On Hold");
+        heldBook.addHold(testUser);
+
+        // NOTE: Two inputs required because method always reads confirmation input even when validation fails early
+        Scanner input = new Scanner("1\nno\n"); //select book which the user already has hold on
+        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertFalse(result);
+        assertTrue(outputText.contains("You already have a hold on this book"));
+    }
+
+    @Test
+    @DisplayName("RESP-08: User cannot borrow a book they already have checked out")
+    void RESP_08_test_4() {
+        User testUser = userManager.getUser(0);
+        Book ownedBook = catalogue.getBook(0);
+
+        //make user already have this book checked out
+        testUser.borrowBook(ownedBook);
+        ownedBook.setStatus("Checked Out");
+        ownedBook.setCurrentBorrower(testUser);
+
+        // NOTE: Two inputs required because method always reads confirmation input even when validation fails early
+        Scanner input = new Scanner("1\nno\n"); //select book that user already owns
+        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertFalse(result);
+        assertTrue(outputText.contains("You already have this book checked out"));
+    }
+
+    @Test
+    @DisplayName("RESP-08: Allow hold when user is at borrowing limit but book is available")
+    void RESP_08_test_5() {
+        User testUser = userManager.getUser(0);
+
+        //user at max borrowing limit of 3 books
+        testUser.borrowBook(catalogue.getBook(1));
+        testUser.borrowBook(catalogue.getBook(2));
+        testUser.borrowBook(catalogue.getBook(3));
+
+        Scanner input = new Scanner("4\nyes\n"); //select available book 4 and accept hold
+        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertFalse(result);
+        assertTrue(outputText.contains("3-book borrowing limit"));
+        assertTrue(outputText.contains("place a hold"));
+        assertTrue(outputText.contains("Hold placed successfully"));
     }
 
 }
