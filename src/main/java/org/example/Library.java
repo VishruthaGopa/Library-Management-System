@@ -248,6 +248,10 @@ public class Library {
         String confirmation = input.nextLine().trim().toLowerCase();
         if ("yes".equals(confirmation) || "y".equals(confirmation)) {
             output.println("Book borrowed successfully!");
+            // Record the transaction
+            selectedBook.borrowBook(user);
+            user.borrowBook(selectedBook);
+
             return true;
         } else {
             output.println("Borrowing cancelled.");

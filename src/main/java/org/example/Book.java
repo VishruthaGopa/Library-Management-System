@@ -79,11 +79,12 @@ public class Book {
     }
 
     public String calculateDueDate(LocalDate borrowDate) {
-        return LocalDate.now().toString();
+        return borrowDate.plusDays(14).toString();  // convert to YYYY-MM-DD format
     }
 
     public void borrowBook(User user) {
-        this.dueDate = null;
+        this.currentBorrower = user;
+        this.dueDate = calculateDueDate(LocalDate.now());
     }
 
 }
