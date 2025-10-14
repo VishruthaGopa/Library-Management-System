@@ -167,6 +167,13 @@ public class Library {
             return false;
         }
 
+        // Validate book availability and borrower eligibility before borrowing
+        // handle hold placement when the book is unavailable
+        boolean canBorrow = handleBookAvailability(user, selectedBook, input, output);
+        if (!canBorrow) {
+            return false;
+        }
+
         //  display borrowing details for confirmation
         output.println("\n=== BORROWING CONFIRMATION ===");
         output.println("Selected Book: " + selectedBook.getTitle() + " by " + selectedBook.getAuthor());
@@ -199,4 +206,56 @@ public class Library {
 
         return null;
     }
+
+    private boolean handleBookAvailability(User user, Book selectedBook, Scanner input, PrintWriter output) {
+        String status = selectedBook.getStatus();
+
+        //Case 6a.3 - this user currently has this book checked out
+        if ("Checked Out".equals(status) && user.equals(selectedBook.getCurrentBorrower())) {
+            output.println("You already have this book checked out.");
+            return false;
+        }
+
+        //Case 6a.2 — this user already has a hold on this book
+        if (selectedBook.hasHold(user)) {
+            output.println("You already have a hold on this book.");
+            return false;
+        }
+
+        //Case 6a.1 — book unavailable (Checked Out or On Hold)
+        if (status.equals("Checked Out") || status.equals("On Hold")) {
+            output.println("This book is currently unavailable.");
+            output.print("Would you like to place a hold? (yes/no): ");
+            output.flush();
+
+            String holdChoice = input.nextLine().trim().toLowerCase();
+            if (holdChoice.equalsIgnoreCase("yes") || holdChoice.equalsIgnoreCase("y")){
+                selectedBook.addHold(user);
+                output.println("Hold placed successfully. You are position #" + selectedBook.getHoldQueueSize() + " in line.");
+            } else {
+                output.println("No hold placed.");
+            }
+            return false;
+        }
+
+        //Case 6a.4 — available but user has 3-book limit
+        if (status.equals("Available") && user.getBorrowedBooksCount() >= 3) {
+            output.println("You have reached the 3-book borrowing limit.");
+            output.print("Would you like to place a hold instead? (yes/no): ");
+            output.flush();
+
+            String holdChoice = input.nextLine().trim().toLowerCase();
+            if (holdChoice.equalsIgnoreCase("yes") || holdChoice.equalsIgnoreCase("y")){
+                selectedBook.addHold(user);
+                output.println("Hold placed successfully. You are position #" + selectedBook.getHoldQueueSize() + " in line.");
+            } else {
+                output.println("No hold placed.");
+            }
+            return false;
+        }
+
+        //book is available and user can borrow
+        return true;
+    }
+
 }

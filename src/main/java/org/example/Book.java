@@ -56,12 +56,21 @@ public class Book {
         return holdQueue.peek();
     }
 
+    public boolean hasHold(User user) {
+        return holdQueue.contains(user);
+    }
+
+
     public int getHoldQueueSize() {
-        return 0;
+        return holdQueue.size();
     }
 
     public void setCurrentBorrower(User user) {
         this.currentBorrower = user;
+    }
+
+    public User getCurrentBorrower() {
+        return currentBorrower;
     }
 
 }
