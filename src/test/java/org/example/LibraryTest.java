@@ -398,8 +398,7 @@ public class LibraryTest {
         heldBook.setStatus("On Hold");
         heldBook.addHold(testUser);
 
-        // NOTE: Two inputs required because method always reads confirmation input even when validation fails early
-        Scanner input = new Scanner("1\nno\n"); //select book which the user already has hold on
+        Scanner input = new Scanner("1\n"); //select book which the user already has hold on
         boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
         writer.flush();
         String outputText = output.toString();
@@ -419,8 +418,7 @@ public class LibraryTest {
         ownedBook.setStatus("Checked Out");
         ownedBook.setCurrentBorrower(testUser);
 
-        // NOTE: Two inputs required because method always reads confirmation input even when validation fails early
-        Scanner input = new Scanner("1\nno\n"); //select book that user already owns
+        Scanner input = new Scanner("1\n"); //select book that user already owns
         boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
         writer.flush();
         String outputText = output.toString();
