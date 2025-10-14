@@ -284,5 +284,66 @@ public class LibraryTest {
         assertFalse(outputText.contains("Due:"));
     }
 
+    // RESP-07
+    @Test
+    @DisplayName("RESP-07: Process valid book selection and user confirmation with correct book")
+    void RESP_07_test_1() {
+        User testUser = userManager.getUser(0);
+        Scanner input = new Scanner("10\nyes\n"); //select book 10 (The Hobbit) and then confirm
+
+        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(result);
+        assertTrue(outputText.contains("Enter book number to borrow"));
+        assertTrue(outputText.contains("Selected Book: The Hobbit by J.R.R. Tolkien"));
+        assertTrue(outputText.contains("Confirm borrowing? (yes/no)"));
+        assertTrue(outputText.contains("Book borrowed successfully"));
+    }
+
+    @Test
+    @DisplayName("RESP-07: Process valid book selection but user cancels at confirmation")
+    void RESP_07_test_2() {
+        User testUser = userManager.getUser(0);
+        Scanner input = new Scanner("2\nno\n"); //select book 2 and then cancel
+
+        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertFalse(result, "Should return false when user cancels");
+        assertTrue(outputText.contains("Selected Book:"));
+        assertTrue(outputText.contains("Borrowing cancelled"));
+    }
+
+    @Test
+    @DisplayName("RESP-07: Handle invalid book number selection")
+    void RESP_07_test_3() {
+        User testUser = userManager.getUser(0);
+
+        Scanner input = new Scanner("23\n"); //invalid book no. (out-of-range)
+
+        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertFalse(result);
+        assertTrue(outputText.contains("Invalid book selection"));
+    }
+
+    @Test
+    @DisplayName("RESP-07: Handle non-numeric book selection")
+    void RESP_07_test_4() {
+        User testUser = userManager.getUser(0);
+        Scanner input = new Scanner("abc\n"); //invalid string
+
+        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertFalse(result);
+        assertTrue(outputText.contains("Invalid book selection"));
+    }
 
 }

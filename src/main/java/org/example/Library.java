@@ -86,7 +86,6 @@ public class Library {
                     // TODO (UC-02)
                     displayUserBookCount(user, output);
                     displayFullCatalogue(output);
-
                     break;
                 case "2":
                     output.println("You selected option 2: Return a book");
@@ -154,5 +153,8 @@ public class Library {
 
     }
 
+    public boolean processBookSelectionAndConfirmation(User user, Scanner input, PrintWriter output) {
+        return false;
+    }
 
 }
