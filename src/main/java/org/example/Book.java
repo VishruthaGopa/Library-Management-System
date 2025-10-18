@@ -85,6 +85,11 @@ public class Book {
     public void borrowBook(User user) {
         this.currentBorrower = user;
         this.dueDate = calculateDueDate(LocalDate.now());
+        this.status = "Checked Out";
+    }
+
+    public boolean hasHolds() {
+        return !holdQueue.isEmpty();
     }
 
 }

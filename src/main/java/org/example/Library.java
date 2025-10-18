@@ -144,14 +144,34 @@ public class Library {
 
         for (int i = 0; i < catalogue.getCatalogueSize(); i++) {
             Book book = catalogue.getBook(i);
-            String displayStatus = book.getDisplayStatus();
+            String displayStatus;
+
+            if ("Checked Out".equals(book.getStatus())) {
+                // If current user has it borrowed --> show Checked Out (they know they have it)
+                if (currentUser != null && currentUser.equals(book.getCurrentBorrower())) {
+                    displayStatus = book.getDisplayStatus(); // add due date
+                } else if (book.hasHolds()) {
+                    // If there are holds --> everyone else sees On Hold
+                    displayStatus = "On Hold";
+                } else {
+                    // Checked out with no holds --> just Checked Out
+                    displayStatus = book.getDisplayStatus();
+                }
+            } else if (book.hasHolds()) {
+                // Book is available but has holds --> first in queue can borrow
+                if (currentUser.equals(book.getNextHolder())) {
+                    displayStatus = "Available";
+                } else {
+                    displayStatus = "On Hold"; // others see On Hold
+                }
+            } else {
+                displayStatus = "Available";
+            }
 
             output.println(String.format("%-4d | %-35s | %-20s | %-15s",
                     (i + 1), book.getTitle(), book.getAuthor(), displayStatus));
         }
-
         output.flush();
-
     }
 
     // Extract book selection number
