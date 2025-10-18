@@ -486,4 +486,38 @@ public class LibraryTest {
         assertTrue(outputText.contains("Due:"));
     }
 
+
+    // RESP-11
+    @Test
+    @DisplayName("RESP-11: Display borrowing confirmation with due date")
+    void RESP_11_test_1() {
+        User testUser = userManager.getUser(0);
+        Book expectedBook  = catalogue.getBook(11);
+        Scanner input = new Scanner("12\nyes\n");
+
+        library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Due date:")
+                && outputText.contains(expectedBook.getDueDate()));}
+
+    @Test
+    @DisplayName("RESP-11: Process borrower completion acknowledgment (press enter to return to menu)")
+    void RESP_11_test_2() {
+        User testUser = userManager.getUser(0);
+        Scanner borrowInput  = new Scanner("12\nyes\n");
+
+        // borrower acknowledging completion
+        boolean borrowSuccess = library.processBookSelectionAndConfirmation(testUser, borrowInput, writer);
+        if (borrowSuccess) {
+            Scanner ackInput = new Scanner("\n");
+            library.processCompletionAcknowledgment(ackInput, writer);
+        }
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Press Enter"));
+
+    }
 }

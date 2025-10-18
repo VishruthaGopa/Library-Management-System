@@ -279,6 +279,9 @@ public class Library {
         }
     }
 
+    void processCompletionAcknowledgment(Scanner input, PrintWriter output) {
+    }
+
     private boolean offerHoldOption(User user, Book selectedBook, Scanner input, PrintWriter output) {
         output.print("Would you like to place a hold? (yes/no): ");
         output.flush();
