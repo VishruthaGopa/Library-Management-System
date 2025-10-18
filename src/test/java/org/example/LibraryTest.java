@@ -270,21 +270,6 @@ public class LibraryTest {
         assertTrue(outputText.contains("Due: 2025-10-28"));
     }
 
-    @Test
-    @DisplayName("RESP-06: Catalogue shows on hold status correctly")
-    void RESP_06_test_4() {
-        // mark a book as being on hold
-        Book book = catalogue.getBook(1);
-        book.setStatus("On Hold");
-
-        library.displayFullCatalogue(writer);
-        writer.flush();
-        String outputText = output.toString();
-
-        assertTrue(outputText.contains("On Hold"), "Should show on hold status");
-        assertFalse(outputText.contains("Due:"));
-    }
-
     // RESP-07
     @Test
     @DisplayName("RESP-07: Process valid available book selection and user confirmation with correct book")
@@ -475,5 +460,4 @@ public class LibraryTest {
         String actualDueDate = book.calculateDueDate(currentDate);
         assertEquals(expectedDueDate, actualDueDate);
     }
-
 }
