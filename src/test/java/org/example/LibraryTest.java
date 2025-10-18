@@ -460,4 +460,30 @@ public class LibraryTest {
         String actualDueDate = book.calculateDueDate(currentDate);
         assertEquals(expectedDueDate, actualDueDate);
     }
+
+    // RESP-10
+    @Test
+    @DisplayName("RESP-10: Book status updates to Checked Out after borrowing")
+    void RESP_10_test_1() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+
+        book.borrowBook(testUser);
+        assertEquals("Checked Out", book.getStatus());
+    }
+
+    @Test
+    @DisplayName("RESP-10: Book display includes status and due date after borrowing")
+    void RESP_10_test_2() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+        book.borrowBook(testUser);
+        library.displayFullCatalogue(writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Checked Out"));
+        assertTrue(outputText.contains("Due:"));
+    }
+
 }
