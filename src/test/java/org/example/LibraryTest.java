@@ -520,4 +520,25 @@ public class LibraryTest {
         assertTrue(outputText.contains("Press Enter"));
 
     }
+
+    //RESP-12
+    @Test
+    @DisplayName("RESP-12: System returns to available functionality after borrowing book")
+    void RESP_12_test_1() {
+        User testUser = userManager.getUser(0);
+
+        // borrow book (1), and then logout (3)
+        Scanner input = new Scanner("1\n12\nyes\n\n3\n");
+
+        library.startUserSession(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        // Count how many times "LIBRARY MENU" appears
+        long menuAppearances = outputText.lines()
+                .filter(line -> line.contains("LIBRARY MENU"))
+                .count();
+
+        assertEquals(2, menuAppearances, "Main Menu should appear exactly twice");
+    }
 }
