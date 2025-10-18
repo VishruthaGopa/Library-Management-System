@@ -73,34 +73,33 @@ public class Library {
 
     public void startUserSession(User user, Scanner input, PrintWriter output) {
         this.currentUser = user;
-        boolean sessionActive = true;
+        displayUserMenu(output);
 
-        while (sessionActive) {
-            displayUserMenu(output);
-            String userChoice = input.nextLine();
-            output.flush();
+        String userChoice = input.nextLine();
+        output.flush();
 
-            switch (userChoice) {
-                case "1":
-                    output.println("You selected option 1: Borrow a book");
-                    // TODO (UC-02)
-                    displayUserBookCount(user, output);
-                    displayFullCatalogue(output);
-                    processBookSelectionAndConfirmation(user, input, output);
-                    break;
-                case "2":
-                    output.println("You selected option 2: Return a book");
-                    // TODO (UC-03)
-                    break;
-                case "3":
-                    output.println("You selected option 3: Logout");
-                    sessionActive = false;
-                    // TODO (UC-04)
-                    break;
-                default:
-                    output.println("Invalid option. Please choose 1, 2, or 3.");
-                    break;
-            }
+        switch (userChoice) {
+            case "1":
+                output.println("You selected option 1: Borrow a book");
+                // TODO (UC-02)
+                displayUserBookCount(user, output);
+                displayFullCatalogue(output);
+                boolean borrowSuccess = processBookSelectionAndConfirmation(user, input, output);
+                if (borrowSuccess) {
+                    processCompletionAcknowledgment(input, output);
+                }
+                break;
+            case "2":
+                output.println("You selected option 2: Return a book");
+                // TODO (UC-03)
+                break;
+            case "3":
+                output.println("You selected option 3: Logout");
+                // TODO (UC-04)
+                break;
+            default:
+                output.println("Invalid option. Please choose 1, 2, or 3.");
+                break;
         }
 
     }
@@ -272,6 +271,10 @@ public class Library {
             selectedBook.borrowBook(user);
             user.borrowBook(selectedBook);
 
+            // Display borrowing confirmation with due date
+            String dueDate = selectedBook.getDueDate();
+            output.println("Due date: " + dueDate);
+
             return true;
         } else {
             output.println("Borrowing cancelled.");
@@ -280,6 +283,8 @@ public class Library {
     }
 
     void processCompletionAcknowledgment(Scanner input, PrintWriter output) {
+        output.println("\nAcknowledged. Press Enter to continue...");
+        input.nextLine();
     }
 
     private boolean offerHoldOption(User user, Book selectedBook, Scanner input, PrintWriter output) {
