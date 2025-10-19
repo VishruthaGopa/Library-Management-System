@@ -115,7 +115,8 @@ public class Library {
                     break;
                 case "3":
                     output.println("You selected option 3: Logout");
-                    // TODO (UC-04)
+                    output.println("You have been logged out successfully.");
+                    this.currentUser = null;
                     sessionActive =false;
                     break;
                 default:
