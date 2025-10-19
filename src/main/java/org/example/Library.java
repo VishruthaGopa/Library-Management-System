@@ -85,7 +85,6 @@ public class Library {
             switch (userChoice) {
                 case "1":
                     output.println("You selected option 1: Borrow a book");
-                    // TODO (UC-02)
                     displayUserBookCount(user, output);
                     displayFullCatalogue(output);
                     boolean borrowSuccess = processBookSelectionAndConfirmation(user, input, output);
@@ -99,6 +98,10 @@ public class Library {
                     boolean hasBooks = displayBorrowedBooks(user, output);
                     if (!hasBooks) {
                         break; //return to menu
+                    }
+                    boolean returnSelection = selectBookToReturn(input, output);
+                    if (!returnSelection) {
+                        break;
                     }
                     break;
                 case "3":
@@ -320,17 +323,35 @@ public class Library {
             return false; //back to menu
         } else {
             output.println("\nYou currently have " + borrowedBooks.size() + (borrowedBooks.size() == 1 ? " book" : " books")+ " borrowed:");
+            output.println("Select a book to return:");
             for (int i = 0; i < borrowedBooks.size(); i++) {
                 Book book = borrowedBooks.get(i);
                 output.println((i + 1) + ". " + book.getTitle() + " by " + book.getAuthor() +
-                        " - Due: " + book.getDueDate());
+                        " (Due: " + book.getDueDate());
             }
             return true; //continue with return steps
         }
     }
 
     public boolean selectBookToReturn(Scanner input, PrintWriter output) {
-        return false;
+        ArrayList<Book> borrowedBooks = this.currentUser.getBorrowedBooks();
+
+        output.print("Enter book number: ");
+        output.flush();
+        String bookNumSelection = input.nextLine();
+
+        try {
+            int selection = Integer.parseInt(bookNumSelection);
+            if (selection < 1 || selection > borrowedBooks.size()) {
+                output.println("Invalid selection. Please choose a number between 1 and " + borrowedBooks.size());
+                return false;
+            }
+            return true;
+
+        } catch (NumberFormatException e) {
+            output.println("Invalid selection. Please enter a number.");
+            return false;
+        }
     }
 
     public void setCurrentUser(User user) {
