@@ -8,6 +8,9 @@ public class Library {
     private Catalogue catalogue;
     private UserManager userManager;
     private User currentUser;
+
+    private Book selectedReturnBook;
+
     //MAIN FUNCTION
     public static void main(String[] args) {
         System.out.println("---- Library Management System ----");
@@ -74,6 +77,9 @@ public class Library {
     public void startUserSession(User user, Scanner input, PrintWriter output) {
         this.currentUser = user;
         boolean sessionActive = true;
+
+        // Check if any books on hold have become available and notify
+        checkHoldNotifications(user, output);
 
         while (sessionActive) {
             displayUserMenu(output);
@@ -344,6 +350,8 @@ public class Library {
                 output.println("Invalid selection. Please choose a number between 1 and " + borrowedBooks.size());
                 return false;
             }
+            //Store the selected book for the return process
+            this.selectedReturnBook = borrowedBooks.get(selection - 1);
             return true;
 
         } catch (NumberFormatException e) {
@@ -355,4 +363,12 @@ public class Library {
     public void setCurrentUser(User user) {
         this.currentUser = user;
     }
+
+    public boolean processBookReturn(Book book, Scanner input, PrintWriter output) {
+        return false;
+    }
+
+    void checkHoldNotifications(User user, PrintWriter output) {
+    }
+
 }

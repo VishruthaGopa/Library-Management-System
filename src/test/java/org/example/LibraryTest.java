@@ -648,4 +648,115 @@ public class LibraryTest {
 
         assertTrue(!result && outputText.contains("Invalid selection"));
     }
+
+    // RESP-15
+    @Test
+    @DisplayName("RESP-15: Update book to Available after returning when no holds exist")
+    void RESP_15_test_1() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+
+        // Borrow book first and then return it
+        book.borrowBook(testUser);
+        testUser.borrowBook(book);
+        library.setCurrentUser(testUser);
+        Scanner selectInput = new Scanner("1\n");
+        library.selectBookToReturn(selectInput, writer);
+
+        // Get book from the catalogue to test if status is Available
+        Book bookToReturn = catalogue.getBook(5);
+        library.processBookReturn(bookToReturn, new Scanner(System.in), writer);
+
+        assertEquals("Available", bookToReturn.getStatus());
+    }
+
+    @Test
+    @DisplayName("RESP-15: Book has no current borrower after returning with no holds")
+    void RESP_15_test_2() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+
+        // Borrow book first and then return it
+        book.borrowBook(testUser);
+        testUser.borrowBook(book);
+        library.setCurrentUser(testUser);
+        Scanner selectInput = new Scanner("1\n");
+        library.selectBookToReturn(selectInput, writer);
+
+        // Get book from the catalogue to test if status is Available
+        Book bookToReturn = catalogue.getBook(5);
+        library.processBookReturn(bookToReturn, new Scanner(System.in), writer);
+
+        assertNull(bookToReturn.getCurrentBorrower());
+    }
+
+
+    @Test
+    @DisplayName("RESP-15: Update book to On Hold after returning when holds exist")
+    void RESP_15_test_3() {
+        User user1 = userManager.getUser(0);
+        User user2 = userManager.getUser(1);
+        Book book = catalogue.getBook(5);
+
+        // User1 borrows book
+        book.borrowBook(user1);
+        user1.borrowBook(book);
+        library.setCurrentUser(user1);
+
+        // User2 places hold
+        book.addHold(user2);
+
+        // then user 1 returns
+        library.displayBorrowedBooks(user1, writer);
+        Scanner selectInput = new Scanner("1\n");
+        library.selectBookToReturn(selectInput, writer);
+
+        library.processBookReturn(book, new Scanner(System.in), writer);
+
+        assertEquals("On Hold", book.getStatus());
+    }
+
+    @Test
+    @DisplayName("RESP-15: Book has no current borrower after returning with holds (it's not automatically checked out)")
+    void RESP_15_test_4() {
+        User user1 = userManager.getUser(0);
+        User user2 = userManager.getUser(1);
+        Book book = catalogue.getBook(5);
+
+        // user1 borrows, user2 places hold
+        book.borrowBook(user1);
+        user1.borrowBook(book);
+        book.addHold(user2);
+        library.setCurrentUser(user1);
+
+        // return process
+        library.displayBorrowedBooks(user1, writer);
+        Scanner selectInput = new Scanner("1\n");
+        library.selectBookToReturn(selectInput, writer);
+        library.processBookReturn(book, new Scanner(System.in), writer);
+
+        assertNull(book.getCurrentBorrower());
+    }
+
+    @Test
+    @DisplayName("RESP-15: Next user with hold is notified on login that book is ready to borrow")
+    void RESP_15_test_5() {
+        User nextUser = userManager.getUser(1);
+        Book book = catalogue.getBook(2);
+
+        // book is On Hold with nextUser as next holder (this simulates returns)
+        book.setStatus("On Hold");
+        book.setCurrentBorrower(null);
+        book.addHold(nextUser);
+
+        // NextUser logs in and should see notification
+        library.setCurrentUser(nextUser);
+        library.checkHoldNotifications(nextUser, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("available for you to borrow"));
+        assertTrue(outputText.contains(book.getTitle()));
+    }
+
 }
