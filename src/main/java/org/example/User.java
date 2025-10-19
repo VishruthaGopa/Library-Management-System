@@ -32,4 +32,8 @@ public class User {
         return new ArrayList<>(borrowedBooks);
     }
 
+    public boolean returnBook(Book book) {
+        return borrowedBooks.remove(book);
+    }
+
 }

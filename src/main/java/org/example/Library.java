@@ -108,6 +108,8 @@ public class Library {
                     if (!returnSelection) {
                         break;
                     }
+                    boolean returnSuccess = processBookReturn(selectedReturnBook, input, output);
+
                     break;
                 case "3":
                     output.println("You selected option 3: Logout");
@@ -365,10 +367,50 @@ public class Library {
     }
 
     public boolean processBookReturn(Book book, Scanner input, PrintWriter output) {
-        return false;
+        //Check for pending holds on the book
+        boolean hasHolds = book.hasHolds();
+
+        if (hasHolds) {
+            // 3a.1 Update status to On Hold and reserve for next borrower
+            book.setStatus("On Hold");
+            User nextHolder = book.getNextHolder();
+
+            output.println("Book returned successfully.");
+
+        } else {
+            // 4. Update status to Available
+            book.setStatus("Available");
+            output.println("Book returned successfully.");
+        }
+
+        // 3a.4 & 4: Remove book from borrower's account
+        this.currentUser.returnBook(book);
+        book.setCurrentBorrower(null);
+        book.setDueDate(null);
+
+        return true;
     }
 
     void checkHoldNotifications(User user, PrintWriter output) {
+        boolean hasNotifications = false;
+
+        for (Book book : catalogue.getCatalogue()) {
+            if ("On Hold".equals(book.getStatus()) &&
+                    book.getCurrentBorrower() == null &&
+                    user.equals(book.getNextHolder())) {
+                if (!hasNotifications) {
+                    output.println("\n=== HOLD NOTIFICATIONS ===");
+                    hasNotifications = true;
+                }
+                output.println("• \"" + book.getTitle() + "\" by " + book.getAuthor() +
+                        " is now available for you to borrow!");
+                output.println("  You can borrow it from the main menu.");
+            }
+        }
+
+        if (hasNotifications) {
+            output.println("========================");
+        }
     }
 
 }
