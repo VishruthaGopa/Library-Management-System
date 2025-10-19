@@ -28,4 +28,8 @@ public class User {
         borrowedBooks.add(book);
     }
 
+    public ArrayList<Book> getBorrowedBooks(){
+        return new ArrayList<>(borrowedBooks);
+    }
+
 }

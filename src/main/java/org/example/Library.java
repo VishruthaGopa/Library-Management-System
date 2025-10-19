@@ -2,6 +2,7 @@ package org.example;
 
 import java.io.PrintWriter;
 import java.util.Scanner;
+import java.util.ArrayList;
 
 public class Library {
     private Catalogue catalogue;
@@ -95,6 +96,10 @@ public class Library {
                 case "2":
                     output.println("You selected option 2: Return a book");
                     // TODO (UC-03)
+                    boolean hasBooks = displayBorrowedBooks(user, output);
+                    if (!hasBooks) {
+                        break; //return to menu
+                    }
                     break;
                 case "3":
                     output.println("You selected option 3: Logout");
@@ -307,6 +312,20 @@ public class Library {
     }
 
     public boolean displayBorrowedBooks(User user, PrintWriter output) {
-        return false;
+        ArrayList<Book> borrowedBooks = user.getBorrowedBooks();
+
+        if (borrowedBooks.isEmpty()) {
+            output.println("No books currently borrowed.");
+            output.println("Returning to main menu...");
+            return false; //back to menu
+        } else {
+            output.println("\nYou currently have " + borrowedBooks.size() + (borrowedBooks.size() == 1 ? " book" : " books")+ " borrowed:");
+            for (int i = 0; i < borrowedBooks.size(); i++) {
+                Book book = borrowedBooks.get(i);
+                output.println((i + 1) + ". " + book.getTitle() + " by " + book.getAuthor() +
+                        " - Due: " + book.getDueDate());
+            }
+            return true; //continue with return steps
+        }
     }
 }
