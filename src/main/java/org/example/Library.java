@@ -23,6 +23,7 @@ public class Library {
         input.close();
     }
 
+    // Main system loop that manages multiple user sessions
     public static void runLibrarySystem(Library library, Scanner input, PrintWriter output) {
         boolean systemRunning = true;
 
@@ -43,6 +44,7 @@ public class Library {
         }
     }
 
+    // Initialize library with books and users
     public void setUpLibrary() {
         InitializeLibrary libraryInitializer = new InitializeLibrary();
         catalogue = libraryInitializer.initializeLibrary();
@@ -51,6 +53,7 @@ public class Library {
         userManager.initializeUsers();
     }
 
+    // Authenticate user with retry loop until valid credentials provided
     public User authenticateUser(Scanner input, PrintWriter output) {
         User authenticatedUser = null;
         while (authenticatedUser == null) {
@@ -59,9 +62,11 @@ public class Library {
                 output.println("Invalid credentials. Please try again.");
             }
         }
+        this.currentUser = authenticatedUser;
         return authenticatedUser;
     }
 
+    // Single authentication attempt, prompts for credentials and then validates
     public User attemptAuthentication(Scanner input, PrintWriter output) {
         output.println("Please login to access the library");
 
@@ -82,6 +87,7 @@ public class Library {
         return authenticatedUser;
     }
 
+    // Search for user by username and password in user manager
     private User findUserByCredentials(String username, String password) {
         for (int i = 0; i < userManager.getUserCount(); i++) {
             User user = userManager.getUser(i);
@@ -92,8 +98,8 @@ public class Library {
         return null;
     }
 
+    // Main user session loop
     public void startUserSession(User user, Scanner input, PrintWriter output) {
-        this.currentUser = user;
         boolean sessionActive = true;
 
         // Check if any books on hold have become available and notify
@@ -133,8 +139,7 @@ public class Library {
                     break;
                 case "3":
                     output.println("You selected option 3: Logout");
-                    output.println("You have been logged out successfully.");
-                    this.currentUser = null;
+                    logoutUser(output);
                     sessionActive =false;
                     break;
                 default:
@@ -144,6 +149,13 @@ public class Library {
         }
     }
 
+    // Logout current user and clear session
+    public void logoutUser(PrintWriter output) {
+        output.println("You have been logged out successfully.");
+        this.currentUser = null;
+    }
+
+    // Display main menu options to user
     public void displayUserMenu(PrintWriter output) {
         output.println("\n=== LIBRARY MENU ===");
         output.println("1. Borrow a book");
@@ -153,6 +165,7 @@ public class Library {
         output.flush();
     }
 
+    // GETTER METHODS
     public User getCurrentUser() {
         return currentUser;
     }
@@ -165,6 +178,7 @@ public class Library {
         return userManager;
     }
 
+    // Display how many books the user currently has borrowed
     public void displayUserBookCount(User user, PrintWriter output) {
         int count = user.getBorrowedBooksCount();
         if (count == 1) {
@@ -174,6 +188,7 @@ public class Library {
         }
     }
 
+    // Display full library catalogue with formatted table
     public void displayFullCatalogue(PrintWriter output) {
         output.println("\n=== LIBRARY CATALOGUE ===");
         output.println(String.format("%-4s | %-35s | %-20s | %-15s",
@@ -203,7 +218,7 @@ public class Library {
         output.flush();
     }
 
-    // Extract book selection number
+    // Prompt user to select a book by number and validate selection
     private Book selectBook(Scanner input, PrintWriter output) {
         output.print("Enter book number to borrow (1-20): ");
         output.flush();
@@ -216,6 +231,7 @@ public class Library {
         return selectedBook;
     }
 
+    // Complete book borrowing process
     public boolean processBookSelectionAndConfirmation(User user, Scanner input, PrintWriter output) {
         Book selectedBook = selectBook(input, output);
         if (selectedBook == null) {
@@ -240,6 +256,7 @@ public class Library {
         }
     }
 
+    // Validate user's book borrow selection
     private Book validateBookSelection(String selection) {
         int bookNumber;
         try {
@@ -254,50 +271,55 @@ public class Library {
         return null;
     }
 
-     private String checkBookAvailability(User user, Book selectedBook, Scanner input, PrintWriter output) {
+    // Check if user can borrow selected book based on multiple conditions
+    private String checkBookAvailability(User user, Book selectedBook, Scanner input, PrintWriter output) {
         String status = selectedBook.getStatus();
 
-        //Case 6a.3 - this user currently has this book checked out
+        // Case 1: User already has this book checked out
         if ("Checked Out".equals(status) && user.equals(selectedBook.getCurrentBorrower())) {
             output.println("You already have this book checked out.");
             return "CANNOT_BORROW";
         }
 
-        //Case: Book is On Hold but user is the next holder -> they can borrow it
+        // Case 2: User already has a hold on this book (but not next in line)
+         if (selectedBook.hasHold(user) &&
+                 selectedBook.getCurrentBorrower() != null) {
+             output.println("You already have a hold on this book.");
+             return "CANNOT_BORROW";
+         }
+
+        // Case 3: Book is On Hold but user is the next holder -> they can borrow it (if under limit)
         if ("On Hold".equals(status) &&
                 selectedBook.getCurrentBorrower() == null &&
                 user.equals(selectedBook.getNextHolder())) {
+            if (user.getBorrowedBooksCount() >= 3) {
+                output.println("You have reached the 3-book borrowing limit.");
+                return "CANNOT_BORROW";
+            }
             return "CAN_BORROW";
         }
 
-        //Case 6a.2 — User already has a hold on this book (but not next in line)
-        if (selectedBook.hasHold(user) &&
-                selectedBook.getCurrentBorrower() != null) {
-            output.println("You already have a hold on this book.");
-            return "CANNOT_BORROW";
-        }
-
-        //Case 6a.1 — Book is unavailable (Checked Out or On Hold for someone else)
+        // Case 4: Book is unavailable (Checked Out or On Hold for someone else)
         if ((status.equals("Checked Out") || status.equals("On Hold")) && !selectedBook.hasHold(user)) {
             output.println("This book is currently unavailable.");
             return "CAN_HOLD";
         }
 
-        //Case 6a.4 — Book is available but user is at 3-book borrowing limit
+        // Case 5: Book is available but user is at 3-book borrowing limit
         if (status.equals("Available") && user.getBorrowedBooksCount() >= 3) {
             output.println("You have reached the 3-book borrowing limit.");
             return "CAN_HOLD";
         }
 
-        //book is available and user can borrow
+        // Case 6: Book is available and user is under 3-book borrowing limit -> can borrow
         return "CAN_BORROW";
     }
 
-    //  display borrowing details for confirmation
+    // Process book borrowing
     private boolean processBorrowing(User user, Book selectedBook, Scanner input, PrintWriter output) {
         output.println("\n=== BORROWING CONFIRMATION ===");
         output.println("Selected Book: " + selectedBook.getTitle() + " by " + selectedBook.getAuthor());
-        output.println("Loan Period: 14 days");
+        output.println("Borrowing Period: 14 days");
         output.print("Confirm borrowing? (yes/no): ");
         output.flush();
 
@@ -311,7 +333,7 @@ public class Library {
 
             // Display borrowing confirmation with due date
             String dueDate = selectedBook.getDueDate();
-            output.println("Due date: " + dueDate);
+            output.println("Due date: " + dueDate+ ")");
 
             return true;
         } else {
@@ -320,11 +342,13 @@ public class Library {
         }
     }
 
+    // Pause for user acknowledgment before continuing
     void processCompletionAcknowledgment(Scanner input, PrintWriter output) {
         output.println("\nAcknowledged. Press Enter to continue...");
         input.nextLine();
     }
 
+    // Offer user option to place hold
     private boolean offerHoldOption(User user, Book selectedBook, Scanner input, PrintWriter output) {
         output.print("Would you like to place a hold? (yes/no): ");
         output.flush();
@@ -341,6 +365,7 @@ public class Library {
         }
     }
 
+    // Display list of books currently borrowed by user
     public boolean displayBorrowedBooks(User user, PrintWriter output) {
         ArrayList<Book> borrowedBooks = user.getBorrowedBooks();
 
@@ -360,6 +385,7 @@ public class Library {
         }
     }
 
+    // Prompt user to select which borrowed book to return
     public boolean selectBookToReturn(Scanner input, PrintWriter output) {
         ArrayList<Book> borrowedBooks = this.currentUser.getBorrowedBooks();
 
@@ -387,6 +413,7 @@ public class Library {
         this.currentUser = user;
     }
 
+    // Process book return transaction and handle holds
     public boolean processBookReturn(Book book, Scanner input, PrintWriter output) {
         //Check for pending holds on the book
         boolean hasHolds = book.hasHolds();
@@ -394,7 +421,6 @@ public class Library {
         if (hasHolds) {
             // 3a.1 Update status to On Hold and reserve for next borrower
             book.setStatus("On Hold");
-            User nextHolder = book.getNextHolder();
 
             output.println("Book returned successfully.");
 
@@ -412,6 +438,7 @@ public class Library {
         return true;
     }
 
+    // Check and notify user if any of their held books have become available
     void checkHoldNotifications(User user, PrintWriter output) {
         boolean hasNotifications = false;
 
