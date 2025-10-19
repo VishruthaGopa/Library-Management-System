@@ -117,7 +117,6 @@ public class Library {
         output.flush();
     }
 
-
     public User getCurrentUser() {
         return currentUser;
     }
@@ -307,5 +306,7 @@ public class Library {
         }
     }
 
-
+    public boolean displayBorrowedBooks(User user, PrintWriter output) {
+        return false;
+    }
 }

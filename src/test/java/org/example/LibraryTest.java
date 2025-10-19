@@ -541,4 +541,37 @@ public class LibraryTest {
 
         assertEquals(2, menuAppearances, "Main Menu should appear exactly twice");
     }
+
+    // RESP-13
+    @Test
+    @DisplayName("RESP-13: Display borrower's currently borrowed books (with due date)")
+    void RESP_13_test_1() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+
+        //borrow a book first
+        book.borrowBook(testUser);
+        testUser.borrowBook(book);
+
+        // display borrowed books
+        library.displayBorrowedBooks(testUser, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains(book.getTitle()) && outputText.contains("Due:") && outputText.contains(book.getDueDate()));
+    }
+
+    @Test
+    @DisplayName("RESP-13: Display message when no books are borrowed")
+    void RESP_13_test_2() {
+        User testUser = userManager.getUser(0);
+
+        //user has no borrowed books
+        library.displayBorrowedBooks(testUser, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("No books currently borrowed"));
+    }
+
 }
