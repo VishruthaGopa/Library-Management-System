@@ -840,4 +840,29 @@ public class LibraryTest {
 
         assertEquals(2, menuAppearances, "Main Menu should appear exactly twice");
     }
+
+    // RESP-17
+    @Test
+    @DisplayName("RESP-17: Display logout confirmation message")
+    void RESP_17_test_1() {
+        User testUser = userManager.getUser(0);
+
+        Scanner input = new Scanner("3");
+        library.startUserSession(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("logged out successfully"));
+    }
+
+    @Test
+    @DisplayName("RESP-17: Clear current user session after logout")
+    void RESP_17_test_2() {
+        User testUser = userManager.getUser(0);
+
+        Scanner input = new Scanner("3");
+        library.startUserSession(testUser, input, writer);
+
+        assertNull(library.getCurrentUser());
+    }
 }
