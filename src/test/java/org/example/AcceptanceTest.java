@@ -163,4 +163,98 @@ public class AcceptanceTest {
         assertNull(library.getCurrentUser(), "User should be logged out");
         assertTrue(output.toString().contains("logged out successfully"));
     }
+
+    @Test
+    @DisplayName("A-TEST-02: Initialization and Authentication with Error Handling")
+    void A_TEST_02() {
+        // UC-01
+
+        // ARRANGE
+        Library library = new Library();
+        library.setUpLibrary();
+        Catalogue catalogue = library.getCatalogue();
+        UserManager userManager = library.getUserManager();
+
+        // Verify system starts with 20 books
+        assertEquals(20, catalogue.getCatalogueSize(),
+                "should initialize with exactly 20 books");
+
+        // Verify system starts with 3 borrower accounts
+        assertEquals(3, userManager.getUserCount(),
+                "should initialize with 3 borrower accounts");
+
+        StringWriter output = new StringWriter();
+        PrintWriter writer = new PrintWriter(output);
+
+        // VALID LOGIN - User successfully authenticates
+        String validInput1 = "vish\nvish123\n";
+        Scanner scanner1 = new Scanner(validInput1);
+        User validUser = userManager.getUser(1); // "vish"
+
+        User loggedInUser = library.authenticateUser(scanner1, writer);
+        String outputAfterValidLogin = output.toString();
+
+        // Verify valid login succeeds
+        assertEquals(validUser, loggedInUser);
+        assertTrue(outputAfterValidLogin.contains("Login successful! Welcome, vish"));
+        assertEquals(validUser, library.getCurrentUser());
+
+        //MENU DISPLAY - Displays available options after login
+        StringWriter menuOutput = new StringWriter();
+        PrintWriter menuWriter = new PrintWriter(menuOutput);
+
+        library.displayUserMenu(menuWriter);
+        String menuText = menuOutput.toString();
+
+        // Verify menu displays all required options and prompts user
+        assertTrue(menuText.contains("1. Borrow a book"));
+        assertTrue(menuText.contains("2. Return a book"));
+        assertTrue(menuText.contains("3. Logout"));
+        assertTrue(menuText.contains("Choose an option (1-3):"));
+
+        // LOGOUT - User logs out
+        output.getBuffer().setLength(0);//reset the existing output
+        library.logoutUser(writer);
+        String outputAfterLogout = output.toString();
+
+        assertNull(library.getCurrentUser());
+        assertTrue(outputAfterLogout.contains("logged out successfully"));
+
+        // Tested in this order: wrong credentials --> wrong credentials--> correct credentials
+        String multipleFailuresInput = "wronguser\nwrongpass\n" +     //First failure
+                "invalid\npassword\n" +                                 //Second failure
+                "vish\nvish123\n";                                      //Final success!
+        Scanner scanner2 = new Scanner(multipleFailuresInput);
+        StringWriter output2 = new StringWriter();
+        PrintWriter writer2 = new PrintWriter(output2);
+        User finalUser = library.authenticateUser(scanner2, writer2);
+        String loopOutput = output2.toString();
+        // Count occurrences to check loop behavior
+        int loginPromptCount = countMatches(loopOutput, "Please login to access the library");
+        int usernamePromptCount = countMatches(loopOutput, "Username:");
+        int passwordPromptCount = countMatches(loopOutput, "Password:");
+        int errorMessageCount = countMatches(loopOutput, "Invalid credentials. Please try again.");
+
+        // Verify loop executed multiple times (3 prompts and 2 error messages)
+        assertEquals(3, loginPromptCount, "Should show login prompt 3 times");
+        assertEquals(3, usernamePromptCount, "Should prompt for username 3 times");
+        assertEquals(3, passwordPromptCount, "Should prompt for password 3 times");
+        assertEquals(2, errorMessageCount, "Should show error message exactly twice");
+
+        // Verify the loop eventually succeeds
+        assertEquals(validUser, finalUser);
+        assertTrue(loopOutput.contains("Login successful! Welcome, vish"));
+    }
+
+    // Helper to count how many times a string appears in text
+    private int countMatches(String outputText, String stringToCount) {
+        int count = 0;
+        int index = 0;
+        while ((index = outputText.indexOf(stringToCount, index)) != -1) {
+            count++;
+            index += stringToCount.length();
+        }
+        return count;
+    }
+
 }
