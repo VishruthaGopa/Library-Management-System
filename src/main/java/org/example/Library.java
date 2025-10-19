@@ -99,7 +99,6 @@ public class Library {
                     break;
                 case "2":
                     output.println("You selected option 2: Return a book");
-                    // TODO (UC-03)
                     boolean hasBooks = displayBorrowedBooks(user, output);
                     if (!hasBooks) {
                         break; //return to menu
@@ -109,6 +108,9 @@ public class Library {
                         break;
                     }
                     boolean returnSuccess = processBookReturn(selectedReturnBook, input, output);
+                    if (returnSuccess) {
+                        processCompletionAcknowledgment(input, output);
+                    }
 
                     break;
                 case "3":
