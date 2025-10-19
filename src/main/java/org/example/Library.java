@@ -19,13 +19,28 @@ public class Library {
         Scanner input = new Scanner(System.in);
         PrintWriter output = new PrintWriter(System.out, true);
 
-        User user = library.authenticateUser(input, output);
-        library.startUserSession(user, input, output);
-
+        runLibrarySystem(library, input, output);
         input.close();
     }
 
     public static void runLibrarySystem(Library library, Scanner input, PrintWriter output) {
+        boolean systemRunning = true;
+
+        while (systemRunning) {
+            User user = library.authenticateUser(input, output);
+            if (user != null) {
+                library.startUserSession(user, input, output);
+            }
+
+            //Ask if another user wants to login
+            output.print("\nWould you like to login again? (yes/no): ");
+            output.flush();
+            String response = input.nextLine().trim().toLowerCase();
+
+            if (!"yes".equals(response) && !"y".equals(response)) {
+                systemRunning = false;
+            }
+        }
     }
 
     public void setUpLibrary() {
