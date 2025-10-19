@@ -865,4 +865,20 @@ public class LibraryTest {
 
         assertNull(library.getCurrentUser());
     }
+
+    // RESP-18
+    @Test
+    @DisplayName("RESP-18: System returns to authentication after session ends")
+    void RESP_18_test_1() {
+        Library library = new Library();
+        library.setUpLibrary();
+        // login -> logout -> "no" to exit
+        Scanner input = new Scanner("vish\nvish123\n3\nno\n");
+
+        Library.runLibrarySystem(library, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Would you like to login again"));
+    }
 }

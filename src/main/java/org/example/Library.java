@@ -25,6 +25,9 @@ public class Library {
         input.close();
     }
 
+    public static void runLibrarySystem(Library library, Scanner input, PrintWriter output) {
+    }
+
     public void setUpLibrary() {
         InitializeLibrary libraryInitializer = new InitializeLibrary();
         catalogue = libraryInitializer.initializeLibrary();
