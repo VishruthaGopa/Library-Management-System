@@ -380,8 +380,11 @@ public class LibraryTest {
         User testUser = userManager.getUser(0);
         Book heldBook = catalogue.getBook(0);
 
+        // Make book current borrower as by a different user
+        User otherUser = userManager.getUser(1);
+        heldBook.setCurrentBorrower(otherUser);
+
         // make the user already have a hold on this book
-        heldBook.setStatus("On Hold");
         heldBook.addHold(testUser);
 
         Scanner input = new Scanner("1\n"); //select book which the user already has hold on

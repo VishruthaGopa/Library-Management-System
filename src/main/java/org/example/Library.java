@@ -8,7 +8,6 @@ public class Library {
     private Catalogue catalogue;
     private UserManager userManager;
     private User currentUser;
-
     //MAIN FUNCTION
     public static void main(String[] args) {
         System.out.println("---- Library Management System ----");
@@ -156,26 +155,17 @@ public class Library {
             Book book = catalogue.getBook(i);
             String displayStatus;
 
-            if ("Checked Out".equals(book.getStatus())) {
-                // If current user has it borrowed --> show Checked Out (they know they have it)
-                if (currentUser != null && currentUser.equals(book.getCurrentBorrower())) {
-                    displayStatus = book.getDisplayStatus(); // add due date
-                } else if (book.hasHolds()) {
-                    // If there are holds --> everyone else sees On Hold
-                    displayStatus = "On Hold";
-                } else {
-                    // Checked out with no holds --> just Checked Out
-                    displayStatus = book.getDisplayStatus();
-                }
-            } else if (book.hasHolds()) {
-                // Book is available but has holds --> first in queue can borrow
-                if (currentUser.equals(book.getNextHolder())) {
+            if ("On Hold".equals(book.getStatus())) {
+                // If current user is the next holder -> show "Available" to them
+                if (currentUser != null && currentUser.equals(book.getNextHolder())) {
                     displayStatus = "Available";
                 } else {
-                    displayStatus = "On Hold"; // others see On Hold
+                    // For everyone else -> show "On Hold"
+                    displayStatus = "On Hold";
                 }
             } else {
-                displayStatus = "Available";
+                // For Checked Out or Available -> use the actual status
+                displayStatus = book.getDisplayStatus();
             }
 
             output.println(String.format("%-4d | %-35s | %-20s | %-15s",
@@ -235,7 +225,7 @@ public class Library {
         return null;
     }
 
-    private String checkBookAvailability(User user, Book selectedBook, Scanner input, PrintWriter output) {
+     private String checkBookAvailability(User user, Book selectedBook, Scanner input, PrintWriter output) {
         String status = selectedBook.getStatus();
 
         //Case 6a.3 - this user currently has this book checked out
@@ -244,19 +234,27 @@ public class Library {
             return "CANNOT_BORROW";
         }
 
-        //Case 6a.2 — this user already has a hold on this book
-        if (selectedBook.hasHold(user)) {
+        //Case: Book is On Hold but user is the next holder -> they can borrow it
+        if ("On Hold".equals(status) &&
+                selectedBook.getCurrentBorrower() == null &&
+                user.equals(selectedBook.getNextHolder())) {
+            return "CAN_BORROW";
+        }
+
+        //Case 6a.2 — User already has a hold on this book (but not next in line)
+        if (selectedBook.hasHold(user) &&
+                selectedBook.getCurrentBorrower() != null) {
             output.println("You already have a hold on this book.");
             return "CANNOT_BORROW";
         }
 
-        //Case 6a.1 — book unavailable (Checked Out or On Hold)
-        if (status.equals("Checked Out") || status.equals("On Hold")) {
+        //Case 6a.1 — Book is unavailable (Checked Out or On Hold for someone else)
+        if ((status.equals("Checked Out") || status.equals("On Hold")) && !selectedBook.hasHold(user)) {
             output.println("This book is currently unavailable.");
             return "CAN_HOLD";
         }
 
-        //Case 6a.4 — available but user has 3-book limit
+        //Case 6a.4 — Book is available but user is at 3-book borrowing limit
         if (status.equals("Available") && user.getBorrowedBooksCount() >= 3) {
             output.println("You have reached the 3-book borrowing limit.");
             return "CAN_HOLD";
