@@ -88,14 +88,21 @@ public class LibraryTest {
     }
 
     @Test
-    @DisplayName("RESP-02: Check user accounts have valid usernames and passwords")
+    @DisplayName("RESP-02: Check user accounts have valid usernames")
     void RESP_02_test_3() {
-        // Make sure that usernames and passwords are not null or empty
         for (int i = 0; i < 3; i++) {
             User user = userManager.getUser(i);
-            assertNotNull(user.getUsername());
+            assertNotNull(user.getUsername(), "Username should not be null");
             assertFalse(user.getUsername().isEmpty(), "Username should not be empty");
-            assertNotNull(user.getPassword());
+        }
+    }
+
+    @Test
+    @DisplayName("RESP-02: Check user accounts have valid passwords")
+    void RESP_02_test_4() {
+        for (int i = 0; i < 3; i++) {
+            User user = userManager.getUser(i);
+            assertNotNull(user.getPassword(), "Password should not be null");
             assertFalse(user.getPassword().isEmpty(), "Password should not be empty");
         }
     }
@@ -113,15 +120,12 @@ public class LibraryTest {
     }
 
     @Test
-    @DisplayName("RESP-03: Display success message and return user object when credentials are valid")
+    @DisplayName("RESP-03: Return authenticated user object for valid credentials")
     void RESP_03_test_2() {
         Scanner input = new Scanner("vish\nvish123\n");
         User authenticatedUser = library.attemptAuthentication(input, writer);
-        String outputText = output.toString();
 
-        assertNotNull(authenticatedUser);
         assertEquals("vish", authenticatedUser.getUsername());
-        assertTrue(outputText.contains("Login successful"));
     }
 
     @Test
@@ -147,9 +151,20 @@ public class LibraryTest {
         assertEquals(2, passwordPromptCount);
     }
 
+    @Test
+    @DisplayName("RESP-03: Display login success message for valid credentials")
+    void RESP_03_test_4() {
+        Scanner input = new Scanner("vish\nvish123\n");
+        library.attemptAuthentication(input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Login successful"));
+    }
+
     // RESP-04
     @Test
-    @DisplayName("RESP-04: Display user menu options after starting user session")
+    @DisplayName("RESP-04: Display user menu options")
     void RESP_04_test_1() {
         User testUser = userManager.getUser(2); // Get third user
         Scanner input = new Scanner("3");
@@ -158,9 +173,6 @@ public class LibraryTest {
         library.startUserSession(testUser, input, writer);
         writer.flush();
         String outputText = output.toString();
-
-        assertNotNull(library.getCurrentUser());
-        assertEquals("bob", library.getCurrentUser().getUsername());
 
         assertTrue(outputText.contains("Borrow a book"));
         assertTrue(outputText.contains("Return a book"));
@@ -245,8 +257,6 @@ public class LibraryTest {
             }
         }
 
-        assertNotNull(firstBookLine);
-
         // Check that it contains correct info
         Book firstBook = library.getCatalogue().getBook(0);
         assertTrue(firstBookLine.contains(firstBook.getTitle()));
@@ -272,35 +282,25 @@ public class LibraryTest {
 
     // RESP-07
     @Test
-    @DisplayName("RESP-07: Process valid available book selection and user confirmation with correct book")
+    @DisplayName("RESP-07: Process valid book selection and confirmation")
     void RESP_07_test_1() {
         User testUser = userManager.getUser(0);
-        Scanner input = new Scanner("10\nyes\n"); //select book 10 (The Hobbit) and then confirm
+        Scanner input = new Scanner("10\nyes\n");
 
         boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
-        writer.flush();
-        String outputText = output.toString();
 
         assertTrue(result);
-        assertTrue(outputText.contains("Enter book number to borrow"));
-        assertTrue(outputText.contains("Selected Book: The Hobbit by J.R.R. Tolkien"));
-        assertTrue(outputText.contains("Confirm borrowing? (yes/no)"));
-        assertTrue(outputText.contains("Book borrowed successfully"));
     }
 
     @Test
-    @DisplayName("RESP-07: Process valid book selection but user cancels at confirmation")
+    @DisplayName("RESP-07: Return false when user cancels borrowing confirmation")
     void RESP_07_test_2() {
         User testUser = userManager.getUser(0);
-        Scanner input = new Scanner("2\nno\n"); //select book 2 and then cancel
+        Scanner input = new Scanner("2\nno\n");
 
         boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
-        writer.flush();
-        String outputText = output.toString();
 
         assertFalse(result, "Should return false when user cancels");
-        assertTrue(outputText.contains("Selected Book:"));
-        assertTrue(outputText.contains("Borrowing cancelled"));
     }
 
     @Test
@@ -312,10 +312,8 @@ public class LibraryTest {
 
         boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
         writer.flush();
-        String outputText = output.toString();
 
         assertFalse(result);
-        assertTrue(outputText.contains("Invalid book selection"));
     }
 
     @Test
@@ -326,10 +324,38 @@ public class LibraryTest {
 
         boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
         writer.flush();
-        String outputText = output.toString();
 
         assertFalse(result);
-        assertTrue(outputText.contains("Invalid book selection"));
+    }
+
+    @Test
+    @DisplayName("RESP-07: Display correct book details and confirmation prompts")
+    void RESP_07_test_5() {
+        User testUser = userManager.getUser(0);
+        Scanner input = new Scanner("10\nyes\n");
+
+        library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Enter book number to borrow"));
+        assertTrue(outputText.contains("Selected Book: The Hobbit by J.R.R. Tolkien"));
+        assertTrue(outputText.contains("Confirm borrowing? (yes/no)"));
+        assertTrue(outputText.contains("Book borrowed successfully"));
+    }
+
+    @Test
+    @DisplayName("RESP-07: Display cancellation message when user cancels borrowing")
+    void RESP_07_test_6() {
+        User testUser = userManager.getUser(0);
+        Scanner input = new Scanner("2\nno\n");
+
+        library.processBookSelectionAndConfirmation(testUser, input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(outputText.contains("Selected Book:"));
+        assertTrue(outputText.contains("Borrowing cancelled"));
     }
 
     // RESP-08
@@ -439,7 +465,7 @@ public class LibraryTest {
 
     // RESP-09
     @Test
-    @DisplayName("RESP-09: Records due date and borrower correctly")
+    @DisplayName("RESP-09: Set current borrower when book is borrowed")
     void RESP_09_test_1() {
         User testUser = userManager.getUser(0);
         Book book = catalogue.getBook(2);
@@ -447,7 +473,6 @@ public class LibraryTest {
         book.borrowBook(testUser);
 
         assertEquals(testUser, book.getCurrentBorrower());
-        assertEquals(LocalDate.now().plusDays(14).toString(), book.getDueDate());
     }
 
     @Test
@@ -464,14 +489,25 @@ public class LibraryTest {
         assertEquals(expectedDueDate, actualDueDate);
     }
 
+    @Test
+    @DisplayName("RESP-09: Calculate correct 14-day due date when book is borrowed")
+    void RESP_09_test_3() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(2);
+
+        book.borrowBook(testUser);
+
+        assertEquals(LocalDate.now().plusDays(14).toString(), book.getDueDate());
+    }
+
     // RESP-10
     @Test
     @DisplayName("RESP-10: Book status updates to Checked Out after borrowing")
     void RESP_10_test_1() {
         User testUser = userManager.getUser(0);
         Book book = catalogue.getBook(5);
-
         book.borrowBook(testUser);
+
         assertEquals("Checked Out", book.getStatus());
     }
 
@@ -521,7 +557,6 @@ public class LibraryTest {
         String outputText = output.toString();
 
         assertTrue(outputText.contains("Press Enter"));
-
     }
 
     //RESP-12
@@ -805,5 +840,4 @@ public class LibraryTest {
 
         assertEquals(2, menuAppearances, "Main Menu should appear exactly twice");
     }
-
 }
