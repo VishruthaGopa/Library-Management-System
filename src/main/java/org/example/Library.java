@@ -328,4 +328,12 @@ public class Library {
             return true; //continue with return steps
         }
     }
+
+    public boolean selectBookToReturn(Scanner input, PrintWriter output) {
+        return false;
+    }
+
+    public void setCurrentUser(User user) {
+        this.currentUser = user;
+    }
 }

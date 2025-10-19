@@ -574,4 +574,75 @@ public class LibraryTest {
         assertTrue(outputText.contains("No books currently borrowed"));
     }
 
+    // RESP-14
+    @Test
+    @DisplayName("RESP-14: Process valid book return selection")
+    void RESP_14_test_1() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+
+        book.borrowBook(testUser);
+        testUser.borrowBook(book);
+        library.setCurrentUser(testUser);
+
+        Scanner input = new Scanner("1\n");//select book 1 to return
+        boolean result = library.selectBookToReturn(input, writer);
+        writer.flush();
+
+        assertTrue(result);
+    }
+
+    @Test
+    @DisplayName("RESP-14: Handle invalid book number selection (greater than available books)")
+    void RESP_14_test_2() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+
+        book.borrowBook(testUser);
+        testUser.borrowBook(book);
+        library.setCurrentUser(testUser);
+
+        Scanner input = new Scanner("2\n"); //invalid selection (only 1 book has been borrowed)
+        boolean result = library.selectBookToReturn(input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(!result && outputText.contains("Invalid selection"));
+    }
+
+    @Test
+    @DisplayName("RESP-14: Handle invalid book number selection (less than 1)")
+    void RESP_14_test_3() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+
+        book.borrowBook(testUser);
+        testUser.borrowBook(book);
+        library.setCurrentUser(testUser);
+
+        Scanner input = new Scanner("0\n"); // selection < 1
+        boolean result = library.selectBookToReturn(input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(!result && outputText.contains("Invalid selection"));
+    }
+
+    @Test
+    @DisplayName("RESP-14: Handle non-numeric input")
+    void RESP_14_test_4() {
+        User testUser = userManager.getUser(0);
+        Book book = catalogue.getBook(5);
+        library.setCurrentUser(testUser);
+
+        book.borrowBook(testUser);
+        testUser.borrowBook(book);
+
+        Scanner input = new Scanner("abc\n"); //non-numeric input
+        boolean result = library.selectBookToReturn(input, writer);
+        writer.flush();
+        String outputText = output.toString();
+
+        assertTrue(!result && outputText.contains("Invalid selection"));
+    }
 }
