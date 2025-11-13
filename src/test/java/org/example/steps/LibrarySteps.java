@@ -21,7 +21,7 @@ public class LibrarySteps {
         library = new LibrarySystem();
         library.setUpLibrary();
         userManager = library.getUserManager();
-        System.out.println("Library system initialized with users and books");
+//        System.out.println("Library system initialized with users and books");
     }
 
     @Given("user {string} logs in")
@@ -35,55 +35,55 @@ public class LibrarySteps {
         boolean authSuccess = library.authenticateUser(username, password);
         assertTrue(authSuccess, "User " + username + " should authenticate successfully");
 
-        System.out.println("User " + username + " is logged in");
+//        System.out.println("User " + username + " is logged in");
     }
 
     @When("user {string} borrows book {string}")
     public void user_borrows_book(String username, String bookTitle) {
         operationResult = library.borrowBook(username, bookTitle);
         operationSuccess = "SUCCESS".equals(operationResult);
-        System.out.println("User " + username + " borrows book " + bookTitle + " successfully");
+//        System.out.println("User " + username + " borrows book " + bookTitle + " successfully");
     }
 
     @When("user {string} attempts to borrow book {string}")
     public void user_attempts_to_borrow_book(String username, String bookTitle) {
         operationResult = library.borrowBook(username, bookTitle);
         operationSuccess = "SUCCESS".equals(operationResult);
-        System.out.println("User " + username + " attempts to borrow book " + bookTitle);
+//        System.out.println("User " + username + " attempts to borrow book " + bookTitle);
     }
 
     @When("user {string} returns book {string}")
     public void user_returns_book(String username, String bookTitle) {
         operationResult = library.returnBook(username, bookTitle);
         operationSuccess = operationResult.startsWith("SUCCESS");
-        System.out.println("User " + username + " returns book " + bookTitle);
+//        System.out.println("User " + username + " returns book " + bookTitle);
     }
 
     @When("user {string} logs out")
     public void user_logs_out(String username) {
         library.logoutUser();
-        System.out.println("User " + username + " logs out");
+//        System.out.println("User " + username + " logs out");
     }
 
     @Then("user {string} is the current borrower of {string}")
     public void user_is_current_borrower_of(String username, String bookTitle) {
         boolean isCheckedOut = library.isBookCheckedOutToUser(bookTitle, username);
         assertTrue(isCheckedOut, "Book " + bookTitle + " should be checked out to " + username);
-        System.out.println("Book " + bookTitle + " is checked out to user " + username + " - Verified");
+//        System.out.println("Book " + bookTitle + " is checked out to user " + username + " - Verified");
     }
 
     @Then("book {string} is available")
     public void book_is_available(String bookTitle) {
         boolean isAvailable = library.isBookAvailable(bookTitle);
         assertTrue(isAvailable, "Book " + bookTitle + " should be available");
-        System.out.println("Book " + bookTitle + " is available - Verified");
+//        System.out.println("Book " + bookTitle + " is available - Verified");
     }
 
     @Then("user {string} has {int} book(s) borrowed")
     public void user_should_have_books_borrowed(String username, int expectedCount) {
         int actualCount = library.getBorrowedBooksCount(username);
         assertEquals(expectedCount, actualCount, "User " + username + " should have " + expectedCount + " books borrowed");
-        System.out.println("User " + username + " has " + actualCount + " book(s) borrowed - Verified");
+//        System.out.println("User " + username + " has " + actualCount + " book(s) borrowed - Verified");
     }
 
     @Then("the borrow operation fails due to book being unavailable")
@@ -91,7 +91,7 @@ public class LibrarySteps {
         assertFalse(operationSuccess, "Borrow operation should fail");
         assertEquals("BOOK_UNAVAILABLE", operationResult,
                 "Operation should fail with BOOK_UNAVAILABLE");
-        System.out.println("Borrow operation failed as expected due to book being unavailable - Verified");
+//        System.out.println("Borrow operation failed as expected due to book being unavailable - Verified");
     }
 
     @Then("the borrow operation fails due to user already having a hold")
@@ -99,7 +99,7 @@ public class LibrarySteps {
         assertFalse(operationSuccess, "Borrow operation should fail");
         assertEquals("ALREADY_HAS_HOLD", operationResult,
                 "Operation should fail with ALREADY_HAS_HOLD, but got: " + operationResult);
-        System.out.println("Borrow operation failed due to existing hold - Verified");
+//        System.out.println("Borrow operation failed due to existing hold - Verified");
     }
 
     @Then("book {string} appears as Available to user {string}")
@@ -108,7 +108,7 @@ public class LibrarySteps {
 
         String displayStatus = library.getDisplayStatusForCurrentUser(book);
         assertEquals("Available", displayStatus, "User " + username + " should see that " + bookTitle + " is available, but sees: " + displayStatus);
-        System.out.println("User " + username + " sees that book " + bookTitle + " is available - Verified");
+//        System.out.println("User " + username + " sees that book " + bookTitle + " is available - Verified");
     }
 
     @Then("book {string} appears as Checked Out to user {string}")
@@ -118,7 +118,7 @@ public class LibrarySteps {
         String displayStatus = library.getDisplayStatusForCurrentUser(book);
         boolean isCheckedOut = displayStatus.startsWith("Checked Out");
         assertTrue(isCheckedOut, "User " + username + " should see that " + bookTitle + " is checked out, but sees: " + displayStatus);
-        System.out.println("User " + username + " sees that book " + bookTitle + " is checked out - Verified");
+//        System.out.println("User " + username + " sees that book " + bookTitle + " is checked out - Verified");
     }
 
     @Then("book {string} appears as On Hold to user {string}")
@@ -127,31 +127,28 @@ public class LibrarySteps {
 
         String displayStatus = library.getDisplayStatusForCurrentUser(book);
         assertEquals("On Hold", displayStatus, "User " + username + " should see that " + bookTitle + " is on hold, but sees: " + displayStatus);
-        System.out.println("User " + username + " sees that book " + bookTitle + " is on hold - Verified");
+//        System.out.println("User " + username + " sees that book " + bookTitle + " is on hold - Verified");
     }
-
-
-
 
     @When("user {string} places a hold on book {string}")
     public void user_places_hold_on_book(String username, String bookTitle) {
         String result = library.placeHold(username, bookTitle);
         assertEquals("SUCCESS", result, "User " + username + " should be able to place hold on " + bookTitle);
-        System.out.println("User " + username + " placed hold on " + bookTitle);
+//        System.out.println("User " + username + " placed hold on " + bookTitle);
     }
 
     @Then("user {string} has a hold on book {string}")
     public void user_has_hold_on_book(String username, String bookTitle) {
         boolean hasHold = library.userHasHold(bookTitle, username);
         assertTrue(hasHold, "User " + username + " should have a hold on " + bookTitle);
-        System.out.println("User " + username + " has a hold on " + bookTitle + " - Verified");
+//        System.out.println("User " + username + " has a hold on " + bookTitle + " - Verified");
     }
 
     @Then("user {string} no longer has a hold on book {string}")
     public void user_no_longer_has_hold_on_book(String username, String bookTitle) {
         boolean hasHold = library.userHasHold(bookTitle, username);
         assertFalse(hasHold, "User " + username + " should no longer have a hold on " + bookTitle);
-        System.out.println("User " + username + " no longer has a hold on " + bookTitle + " - Verified");
+//        System.out.println("User " + username + " no longer has a hold on " + bookTitle + " - Verified");
     }
 
     @Then("the hold queue for {string} has {int} user(s)")
@@ -159,7 +156,7 @@ public class LibrarySteps {
         Book book = library.findBookByTitle(bookTitle);
         int holdQueueSize = book.getHoldQueueSize();
         assertEquals(expectedCount, holdQueueSize, "Hold queue for " + bookTitle + " should have " + expectedCount + " users");
-        System.out.println("Hold queue for " + bookTitle + " has " + holdQueueSize + " user(s) - Verified");
+//        System.out.println("Hold queue for " + bookTitle + " has " + holdQueueSize + " user(s) - Verified");
     }
 
     @Then("user {string} has a notification for book {string}")
@@ -167,7 +164,7 @@ public class LibrarySteps {
         User user = userManager.findUserByUsername(username);
         boolean hasNotification = library.checkNotificationsForBook(user, bookTitle);
         assertTrue(hasNotification, "User " + username + " should have a notification for " + bookTitle);
-        System.out.println("User " + username + " has a notification for " + bookTitle + " - Verified");
+//        System.out.println("User " + username + " has a notification for " + bookTitle + " - Verified");
     }
 
     @Then("user {string} does not have a notification for book {string}")
@@ -175,7 +172,7 @@ public class LibrarySteps {
         User user = userManager.findUserByUsername(username);
         boolean hasNotification = library.checkNotificationsForBook(user, bookTitle);
         assertFalse(hasNotification, "User " + username + " should not have a notification for " + bookTitle);
-        System.out.println("User " + username + " does not have a notification for " + bookTitle + " - Verified");
+//        System.out.println("User " + username + " does not have a notification for " + bookTitle + " - Verified");
     }
 
     @Then("user {string} is next in line for book {string}")
@@ -183,21 +180,21 @@ public class LibrarySteps {
         Book book = library.findBookByTitle(bookTitle);
         User isNextHolder = book.getNextHolder();
         assertEquals(isNextHolder.getUsername(), username, "User " + username + " should be next in line for " + bookTitle);
-        System.out.println("User " + username + " is next in line for " + bookTitle + " - Verified");
+//        System.out.println("User " + username + " is next in line for " + bookTitle + " - Verified");
     }
 
     @Then("user {string} is at borrowing limit")
     public void user_is_at_borrowing_limit(String username) {
         boolean atLimit = library.isAtBorrowingLimit(username);
         assertTrue(atLimit, "User " + username + " should be at borrowing limit");
-        System.out.println("User " + username + " is at borrowing limit - Verified");
+//        System.out.println("User " + username + " is at borrowing limit - Verified");
     }
 
     @Then("user {string} is not at borrowing limit")
     public void user_is_not_at_borrowing_limit(String username) {
         boolean atLimit = library.isAtBorrowingLimit(username);
         assertFalse(atLimit, "User " + username + " should not be at borrowing limit");
-        System.out.println("User " + username + " is not at borrowing limit - Verified");
+//        System.out.println("User " + username + " is not at borrowing limit - Verified");
     }
 
     @Then("the borrow operation fails due to borrowing limit")
@@ -205,25 +202,25 @@ public class LibrarySteps {
         assertFalse(operationSuccess, "Borrow operation should fail");
         assertEquals("AT_BORROWING_LIMIT", operationResult,
                 "Operation should fail with AT_BORROWING_LIMIT, but got: " + operationResult);
-        System.out.println("Borrow operation failed due to borrowing limit - Verified");
+//        System.out.println("Borrow operation failed due to borrowing limit - Verified");
     }
 
     @When("user {string} attempts to return")
     public void user_attempts_to_return(String username) {
         operationSuccess = library.canProceedWithReturn(username);
-        System.out.println("User " + username + " checks if return is possible - Result: " + operationSuccess);
+//        System.out.println("User " + username + " checks if return is possible - Result: " + operationSuccess);
     }
 
     @Then("user {string} cannot proceed with return due to no borrowed books")
     public void user_cannot_proceed_with_return(String username) {
         assertFalse(operationSuccess, "User " + username + " should not be able to proceed with return");
-        System.out.println("User " + username + " cannot proceed with return - Verified");
+//        System.out.println("User " + username + " cannot proceed with return - Verified");
     }
 
     @Then("all books show as available when none are borrowed")
     public void all_books_show_as_available_when_none_are_borrowed() {
         boolean allAvailable = library.areAllBooksAvailable();
         assertTrue(allAvailable, "All books should show as available when none are borrowed");
-        System.out.println("All books show as available when none are borrowed - Verified");
+//        System.out.println("All books show as available when none are borrowed - Verified");
     }
 }
