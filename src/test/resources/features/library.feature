@@ -112,6 +112,7 @@ Feature: Library Management System
     Then user "charlie" is the current borrower of "1984"
     And the hold queue for "1984" has 0 users
 
+
   Scenario: borrowing_limit_and_hold_interactions
     Given the library system is initialized with users and books
 
@@ -123,9 +124,15 @@ Feature: Library Management System
     Then user "alice" has 3 books borrowed
     And user "alice" is at borrowing limit
 
-  # Alice can place holds at borrowing limit
+    # Alice tries to borrow fourth book (should fail)
+    When user "alice" attempts to borrow book "Pride and Prejudice"
+    Then the borrow operation fails due to borrowing limit
+    And user "alice" has 3 books borrowed
+
+  # Alice can still place holds at borrowing limit
     When user "alice" places a hold on book "Pride and Prejudice"
     Then user "alice" has a hold on book "Pride and Prejudice"
+    And the hold queue for "Pride and Prejudice" has 1 users
     And user "alice" logs out
 
   # Bob borrows the book Alice has on hold
@@ -167,14 +174,18 @@ Feature: Library Management System
     And user "alice" no longer has a hold on book "Pride and Prejudice"
 
 
-#  Scenario Outline: Multiple subtractions
-#    Given I have a calculator
-#    When I subtract <num2> from <num1>
-#    Then the result should be <expected>
-#
-#    Examples:
-#      | num1 | num2 | expected |
-#      | 10   | 5    | 5        |
-#      | 20   | 8    | 12       |
-#      | 0    | 0    | 0        |
-#      | 5    | 10   | -5       |
+  Scenario Outline: no_books_borrowed_scenario
+    Given the library system is initialized with users and books
+    When user "<username>" logs in
+    Then user "<username>" has 0 books borrowed
+    When user "<username>" attempts to return
+    Then user "<username>" cannot proceed with return due to no borrowed books
+    And user "<username>" has 0 books borrowed
+    Then all books show as available when none are borrowed
+    And user "<username>" logs out
+
+    Examples:
+      | username |
+      | alice    |
+      | bob      |
+      | charlie  |

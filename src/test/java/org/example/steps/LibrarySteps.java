@@ -79,13 +79,6 @@ public class LibrarySteps {
         System.out.println("Book " + bookTitle + " is available - Verified");
     }
 
-    @Then("book {string} should not be available")
-    public void book_should_not_be_available(String bookTitle) {
-        boolean isAvailable = library.isBookAvailable(bookTitle);
-        assertFalse(isAvailable, "Book " + bookTitle + " should not be available");
-        System.out.println("Book " + bookTitle + " is not available - Verified");
-    }
-
     @Then("user {string} has {int} book(s) borrowed")
     public void user_should_have_books_borrowed(String username, int expectedCount) {
         int actualCount = library.getBorrowedBooksCount(username);
@@ -193,20 +186,6 @@ public class LibrarySteps {
         System.out.println("User " + username + " is next in line for " + bookTitle + " - Verified");
     }
 
-
-    @Then("debug hold queue for {string}")
-    public void debug_hold_queue_for(String bookTitle) {
-        Book book = library.findBookByTitle(bookTitle);
-        System.out.println("DEBUG - Book: " + bookTitle);
-        System.out.println("DEBUG - Status: " + book.getStatus());
-        System.out.println("DEBUG - Current Borrower: " + (book.getCurrentBorrower() != null ? book.getCurrentBorrower().getUsername() : "null"));
-        System.out.println("DEBUG - Next Holder: " + (book.getNextHolder() != null ? book.getNextHolder().getUsername() : "null"));
-        System.out.println("DEBUG - Hold Queue Size: " + book.getHoldQueueSize());
-
-        System.out.println("checkBookAvailability for bob" + library.checkBookAvailability("bob", bookTitle));
-        System.out.println("checkBookAvailability for charlie" + library.checkBookAvailability("charlie", bookTitle));
-    }
-
     @Then("user {string} is at borrowing limit")
     public void user_is_at_borrowing_limit(String username) {
         boolean atLimit = library.isAtBorrowingLimit(username);
@@ -229,32 +208,22 @@ public class LibrarySteps {
         System.out.println("Borrow operation failed due to borrowing limit - Verified");
     }
 
+    @When("user {string} attempts to return")
+    public void user_attempts_to_return(String username) {
+        operationSuccess = library.canProceedWithReturn(username);
+        System.out.println("User " + username + " checks if return is possible - Result: " + operationSuccess);
+    }
 
-//    private int result;
-//    private Calculator calculator;
-//
-//    @Given("I have a calculator")
-//    public void i_have_a_calculator() {
-//        calculator = new Calculator();
-//        System.out.println("Calculator initialized");
-//    }
-//
-//    @When("I add {int} and {int}")
-//    public void i_add_and(int num1, int num2) {
-//        result = calculator.add(num1, num2);
-//        System.out.println("Adding " + num1 + " + " + num2 + " = " + result);
-//    }
-//
-//    @When("I subtract {int} from {int}")
-//    public void i_subtract_from(int num2, int num1) {
-//        result = calculator.subtract(num1, num2);
-//        System.out.println("Subtracting " + num1 + " - " + num2 + " = " + result);
-//    }
-//
-//    @Then("the result should be {int}")
-//    public void the_result_should_be(int expected) {
-//        assertEquals(expected, result, "Expected result to be " + expected + " but got " + result);
-//        System.out.println("Result verified: " + result);
-//    }
-//
+    @Then("user {string} cannot proceed with return due to no borrowed books")
+    public void user_cannot_proceed_with_return(String username) {
+        assertFalse(operationSuccess, "User " + username + " should not be able to proceed with return");
+        System.out.println("User " + username + " cannot proceed with return - Verified");
+    }
+
+    @Then("all books show as available when none are borrowed")
+    public void all_books_show_as_available_when_none_are_borrowed() {
+        boolean allAvailable = library.areAllBooksAvailable();
+        assertTrue(allAvailable, "All books should show as available when none are borrowed");
+        System.out.println("All books show as available when none are borrowed - Verified");
+    }
 }

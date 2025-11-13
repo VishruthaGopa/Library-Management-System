@@ -248,10 +248,13 @@ public class LibrarySystem {
                     break;
                 case "2":
                     output.println("You selected option 2: Return a book");
-                    boolean hasBooks = displayBorrowedBooks(user, output);
-                    if (!hasBooks) {
+                    if (!canProceedWithReturn(user.getUsername())) {
+                        output.println("No books currently borrowed.");
+                        output.println("Returning to main menu...");
                         break; //return to menu
                     }
+                    // Only proceed if user has books to return
+                    boolean hasBooks = displayBorrowedBooks(user, output);
                     boolean returnSelection = selectBookToReturn(input, output);
                     if (!returnSelection) {
                         break;
@@ -271,6 +274,12 @@ public class LibrarySystem {
                     break;
             }
         }
+    }
+
+    // BUSINESS LOGIC: Check if user can proceed with return flow
+    public boolean canProceedWithReturn(String username) {
+        User user = userManager.findUserByUsername(username);
+        return user != null && user.getBorrowedBooksCount() > 0;
     }
 
     // UI: Logout current user and clear session
@@ -472,13 +481,7 @@ public class LibrarySystem {
     // UI: Display list of books currently borrowed by user
     public boolean displayBorrowedBooks(User user, PrintWriter output) {
         ArrayList<Book> borrowedBooks = user.getBorrowedBooks();
-
-        if (borrowedBooks.isEmpty()) {
-            output.println("No books currently borrowed.");
-            output.println("Returning to main menu...");
-            return false; //back to menu
-        } else {
-            output.println("\nYou currently have " + borrowedBooks.size() + (borrowedBooks.size() == 1 ? " book" : " books")+ " borrowed:");
+         output.println("\nYou currently have " + borrowedBooks.size() + (borrowedBooks.size() == 1 ? " book" : " books")+ " borrowed:");
             output.println("Select a book to return:");
             for (int i = 0; i < borrowedBooks.size(); i++) {
                 Book book = borrowedBooks.get(i);
@@ -486,7 +489,6 @@ public class LibrarySystem {
                         " (Due: " + book.getDueDate());
             }
             return true; //continue with return steps
-        }
     }
 
     // UI: Prompt user to select which borrowed book to return
@@ -592,5 +594,15 @@ public class LibrarySystem {
         return getBorrowedBooksCount(username) >= 3;
     }
 
+    // BUSINESS LOGIC: Check if all books are available
+    public boolean areAllBooksAvailable() {
+        for (int i = 0; i < catalogue.getCatalogueSize(); i++) {
+            Book book = catalogue.getBook(i);
+            if (!"Available".equals(book.getStatus())) {
+                return false;
+            }
+        }
+        return true;
+    }
 
 }
