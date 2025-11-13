@@ -29,7 +29,7 @@ public class LibrarySystem {
         userManager.initializeUsers();
     }
 
-    // BUSINESS LOGIC: Check book availability (different cases)
+    // BUSINESS LOGIC: Check book availability for current user (different cases)
     public String checkBookAvailability(String username, String bookTitle) {
         User user = userManager.findUserByUsername(username);
         Book book = findBookByTitle(bookTitle);
@@ -126,7 +126,7 @@ public class LibrarySystem {
         return "SUCCESS";
     }
 
-    private Book findBookByTitle(String title) {
+    public Book findBookByTitle(String title) {
         for (int i = 0; i < catalogue.getCatalogueSize(); i++) {
             Book book = catalogue.getBook(i);
             if (book.getTitle().equals(title)) {
@@ -152,7 +152,6 @@ public class LibrarySystem {
     public UserManager getUserManager() { return userManager; }
     public void setCurrentUser(User user) { this.currentUser = user; }
 
-    // UI LOGIC METHODS
     // UI: main system loop
     public static void runLibrarySystem(LibrarySystem library, Scanner input, PrintWriter output) {
         boolean systemRunning = true;
@@ -174,7 +173,7 @@ public class LibrarySystem {
         }
     }
 
-    // UI: Authenticate user with retry loop until valid credentials are given
+    //UI: Authenticate user with retry loop until valid credentials are given
     public User authenticateUser(Scanner input, PrintWriter output) {
         User authenticatedUser = null;
         while (authenticatedUser == null) {
@@ -199,13 +198,25 @@ public class LibrarySystem {
         output.flush();
         String password = input.nextLine();
 
-        User authenticatedUser = findUserByCredentials(username, password);
+        boolean authSuccess = authenticateUser(username, password);
 
-        if (authenticatedUser != null) {
+        if (authSuccess) {
+            User authenticatedUser = getCurrentUser();
             output.println("\nLogin successful! Welcome, " + authenticatedUser.getUsername() + ".");
+            return authenticatedUser;
         }
 
-        return authenticatedUser;
+        return null;
+    }
+
+    // BUSINESS LOGIC: Authentication
+    public boolean authenticateUser(String username, String password) {
+        User authenticatedUser = findUserByCredentials(username, password);
+        if (authenticatedUser != null) {
+            this.currentUser = authenticatedUser;
+            return true;
+        }
+        return false;
     }
 
     // UI: User session loop
@@ -250,6 +261,7 @@ public class LibrarySystem {
                     output.println("You selected option 3: Logout");
                     logoutUser(output);
                     sessionActive =false;
+                    output.println("You have been logged out successfully.");
                     break;
                 default:
                     output.println("Invalid option. Please choose 1, 2, or 3.");
@@ -260,7 +272,12 @@ public class LibrarySystem {
 
     // UI: Logout current user and clear session
     public void logoutUser(PrintWriter output) {
+        logoutUser();
         output.println("You have been logged out successfully.");
+    }
+
+    // BUSINESS LOGIC: Logout user
+    public void logoutUser() {
         this.currentUser = null;
     }
 
@@ -293,7 +310,7 @@ public class LibrarySystem {
 
         for (int i = 0; i < catalogue.getCatalogueSize(); i++) {
             Book book = catalogue.getBook(i);
-            String displayStatus = getDisplayStatus(book);
+            String displayStatus = getDisplayStatusForCurrentUser(book);
 
             output.println(String.format("%-4d | %-35s | %-20s | %-15s",
                     (i + 1), book.getTitle(), book.getAuthor(), displayStatus));
@@ -301,7 +318,7 @@ public class LibrarySystem {
         output.flush();
     }
 
-    private String getDisplayStatus(Book book) {
+    public String getDisplayStatusForCurrentUser(Book book) {
         String displayStatus;
 
         if ("On Hold".equals(book.getStatus())) {
@@ -528,4 +545,30 @@ public class LibrarySystem {
             output.println("========================");
         }
     }
+
+    // BUSINESS LOGIC: Check if book is checked out to specific user
+    public boolean isBookCheckedOutToUser(String bookTitle, String username) {
+        Book book = findBookByTitle(bookTitle);
+        User user = userManager.findUserByUsername(username);
+
+        if (book == null || user == null) {
+            return false;
+        }
+
+        // Check if the book is checked out and the current borrower is the specified user
+        return "Checked Out".equals(book.getStatus()) &&
+                user.equals(book.getCurrentBorrower());
+    }
+
+    public int getBorrowedBooksCount(String username) {
+        User user = userManager.findUserByUsername(username);
+        return user.getBorrowedBooksCount();
+    }
+
+    public boolean isBookAvailable(String bookTitle) {
+        Book book = findBookByTitle(bookTitle);
+        return book != null && "Available".equals(book.getStatus());
+    }
+
+
 }
