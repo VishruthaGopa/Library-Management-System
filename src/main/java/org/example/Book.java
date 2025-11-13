@@ -57,6 +57,10 @@ public class Book {
         }
     }
 
+    public void removeHold(User user) {
+        holdQueue.remove(user);
+    }
+
     public User getNextHolder() {
         return holdQueue.peek();
     }

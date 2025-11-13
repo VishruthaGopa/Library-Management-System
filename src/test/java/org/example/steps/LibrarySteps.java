@@ -1,6 +1,5 @@
 package org.example.steps;
 
-import org.example.Calculator;
 import org.example.LibrarySystem;
 import org.example.UserManager;
 import org.example.User;
@@ -13,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class LibrarySteps {
     private LibrarySystem library;
+    private UserManager userManager;
     private String operationResult;
     private boolean operationSuccess;
 
@@ -20,13 +20,13 @@ public class LibrarySteps {
     public void the_library_system_is_initialized_with_users_and_books() {
         library = new LibrarySystem();
         library.setUpLibrary();
+        userManager = library.getUserManager();
         System.out.println("Library system initialized with users and books");
     }
 
     @Given("user {string} logs in")
     public void user_logs_in(String username) {
         // Get the user to find their password
-        UserManager userManager = library.getUserManager();
         User user = userManager.findUserByUsername(username);
         assertNotNull(user, "User " + username + " should exist");
 
@@ -73,7 +73,7 @@ public class LibrarySteps {
     }
 
     @Then("book {string} is available")
-    public void book_should_be_available(String bookTitle) {
+    public void book_is_available(String bookTitle) {
         boolean isAvailable = library.isBookAvailable(bookTitle);
         assertTrue(isAvailable, "Book " + bookTitle + " should be available");
         System.out.println("Book " + bookTitle + " is available - Verified");
@@ -99,6 +99,14 @@ public class LibrarySteps {
         assertEquals("BOOK_UNAVAILABLE", operationResult,
                 "Operation should fail with BOOK_UNAVAILABLE");
         System.out.println("Borrow operation failed as expected due to book being unavailable - Verified");
+    }
+
+    @Then("the borrow operation fails due to user already having a hold")
+    public void borrow_operation_fails_due_to_existing_hold() {
+        assertFalse(operationSuccess, "Borrow operation should fail");
+        assertEquals("ALREADY_HAS_HOLD", operationResult,
+                "Operation should fail with ALREADY_HAS_HOLD, but got: " + operationResult);
+        System.out.println("Borrow operation failed due to existing hold - Verified");
     }
 
     @Then("book {string} appears as Available to user {string}")
@@ -129,6 +137,75 @@ public class LibrarySteps {
         System.out.println("User " + username + " sees that book " + bookTitle + " is on hold - Verified");
     }
 
+
+
+
+    @When("user {string} places a hold on book {string}")
+    public void user_places_hold_on_book(String username, String bookTitle) {
+        String result = library.placeHold(username, bookTitle);
+        assertEquals("SUCCESS", result, "User " + username + " should be able to place hold on " + bookTitle);
+        System.out.println("User " + username + " placed hold on " + bookTitle);
+    }
+
+    @Then("user {string} has a hold on book {string}")
+    public void user_has_hold_on_book(String username, String bookTitle) {
+        boolean hasHold = library.userHasHold(bookTitle, username);
+        assertTrue(hasHold, "User " + username + " should have a hold on " + bookTitle);
+        System.out.println("User " + username + " has a hold on " + bookTitle + " - Verified");
+    }
+
+    @Then("user {string} no longer has a hold on book {string}")
+    public void user_no_longer_has_hold_on_book(String username, String bookTitle) {
+        boolean hasHold = library.userHasHold(bookTitle, username);
+        assertFalse(hasHold, "User " + username + " should no longer have a hold on " + bookTitle);
+        System.out.println("User " + username + " no longer has a hold on " + bookTitle + " - Verified");
+    }
+
+    @Then("the hold queue for {string} has {int} user(s)")
+    public void hold_queue_has_users(String bookTitle, int expectedCount) {
+        Book book = library.findBookByTitle(bookTitle);
+        int holdQueueSize = book.getHoldQueueSize();
+        assertEquals(expectedCount, holdQueueSize, "Hold queue for " + bookTitle + " should have " + expectedCount + " users");
+        System.out.println("Hold queue for " + bookTitle + " has " + holdQueueSize + " user(s) - Verified");
+    }
+
+    @Then("user {string} has a notification for book {string}")
+    public void user_has_notification_for_book(String username, String bookTitle) {
+        User user = userManager.findUserByUsername(username);
+        boolean hasNotification = library.checkNotificationsForBook(user, bookTitle);
+        assertTrue(hasNotification, "User " + username + " should have a notification for " + bookTitle);
+        System.out.println("User " + username + " has a notification for " + bookTitle + " - Verified");
+    }
+
+    @Then("user {string} does not have a notification for book {string}")
+    public void user_does_not_have_notification_for_book(String username, String bookTitle) {
+        User user = userManager.findUserByUsername(username);
+        boolean hasNotification = library.checkNotificationsForBook(user, bookTitle);
+        assertFalse(hasNotification, "User " + username + " should not have a notification for " + bookTitle);
+        System.out.println("User " + username + " does not have a notification for " + bookTitle + " - Verified");
+    }
+
+    @Then("user {string} is next in line for book {string}")
+    public void user_is_next_in_line_for_book(String username, String bookTitle) {
+        Book book = library.findBookByTitle(bookTitle);
+        User isNextHolder = book.getNextHolder();
+        assertEquals(isNextHolder.getUsername(), username, "User " + username + " should be next in line for " + bookTitle);
+        System.out.println("User " + username + " is next in line for " + bookTitle + " - Verified");
+    }
+
+
+    @Then("debug hold queue for {string}")
+    public void debug_hold_queue_for(String bookTitle) {
+        Book book = library.findBookByTitle(bookTitle);
+        System.out.println("DEBUG - Book: " + bookTitle);
+        System.out.println("DEBUG - Status: " + book.getStatus());
+        System.out.println("DEBUG - Current Borrower: " + (book.getCurrentBorrower() != null ? book.getCurrentBorrower().getUsername() : "null"));
+        System.out.println("DEBUG - Next Holder: " + (book.getNextHolder() != null ? book.getNextHolder().getUsername() : "null"));
+        System.out.println("DEBUG - Hold Queue Size: " + book.getHoldQueueSize());
+
+        System.out.println("checkBookAvailability for bob" + library.checkBookAvailability("bob", bookTitle));
+        System.out.println("checkBookAvailability for charlie" + library.checkBookAvailability("charlie", bookTitle));
+    }
 
 //    private int result;
 //    private Calculator calculator;

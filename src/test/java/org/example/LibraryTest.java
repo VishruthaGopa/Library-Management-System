@@ -391,11 +391,10 @@ public class LibraryTest {
         checkedOutBook.setCurrentBorrower(otherUser);
 
         Scanner input = new Scanner("1\nyes\n"); //select checked out book and accept hold
-        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        library.processBookSelectionAndConfirmation(testUser, input, writer);
         writer.flush();
         String outputText = output.toString();
 
-        assertFalse(result);
         assertTrue(outputText.contains("This book is currently unavailable"));
         assertTrue(outputText.contains("Would you like to place a hold?"));
         assertTrue(outputText.contains("Hold placed successfully"));
@@ -454,11 +453,10 @@ public class LibraryTest {
         testUser.borrowBook(catalogue.getBook(3));
 
         Scanner input = new Scanner("4\nyes\n"); //select available book 4 and accept hold
-        boolean result = library.processBookSelectionAndConfirmation(testUser, input, writer);
+        library.processBookSelectionAndConfirmation(testUser, input, writer);
         writer.flush();
         String outputText = output.toString();
 
-        assertFalse(result);
         assertTrue(outputText.contains("3-book borrowing limit"));
         assertTrue(outputText.contains("place a hold"));
         assertTrue(outputText.contains("Hold placed successfully"));

@@ -44,17 +44,16 @@ public class LibrarySystem {
             return "ALREADY_HAS_BOOK";
         }
 
-        // Case 2: User already has a hold on this book (but not next in line)
-        if (book.hasHold(user) && book.getCurrentBorrower() != null) {
-            return "ALREADY_HAS_HOLD";
-        }
-
-        // Case 3: Book is On Hold but user is the next holder -> they can borrow it (if under limit)
+        // Case 2: Book is On Hold but user is the next holder -> they can borrow it (if under limit)
         if ("On Hold".equals(status) && book.getCurrentBorrower() == null && user.equals(book.getNextHolder())) {
             if (user.getBorrowedBooksCount() >= 3) {
                 return "AT_BORROWING_LIMIT";
             }
             return "CAN_BORROW";
+        }
+        // Case 3: User already has a hold on this book (but not next in line)
+        if (book.hasHold(user)) {
+            return "ALREADY_HAS_HOLD";
         }
 
         // Case 4: Book is unavailable (Checked Out or On Hold for someone else)
@@ -83,6 +82,11 @@ public class LibrarySystem {
 
         user.borrowBook(book);
         book.borrowBook(user);
+
+        // If book was on hold for this user, remove them from hold queue
+        if (book.hasHold(user)) {
+            book.removeHold(user);
+        }
         return "SUCCESS";
     }
 
@@ -261,7 +265,6 @@ public class LibrarySystem {
                     output.println("You selected option 3: Logout");
                     logoutUser(output);
                     sessionActive =false;
-                    output.println("You have been logged out successfully.");
                     break;
                 default:
                     output.println("Invalid option. Please choose 1, 2, or 3.");
@@ -522,19 +525,28 @@ public class LibrarySystem {
             return false;
         }
     }
+    // BUSINESS LOGIC: Check for hold notifications for specific book
+    public boolean checkNotificationsForBook(User user, String bookTitle) {
+        Book book = findBookByTitle(bookTitle);
+        if (book == null) return false;
+
+        return "On Hold".equals(book.getStatus()) &&
+                book.getCurrentBorrower() == null &&
+                user.equals(book.getNextHolder());
+    }
 
     // UI: Check and notify user if any of their held books have become available
     void checkHoldNotifications(User user, PrintWriter output) {
         boolean hasNotifications = false;
 
         for (Book book : catalogue.getCatalogue()) {
-            if ("On Hold".equals(book.getStatus()) &&
-                    book.getCurrentBorrower() == null &&
-                    user.equals(book.getNextHolder())) {
+            if (checkNotificationsForBook(user, book.getTitle())) {
+
                 if (!hasNotifications) {
                     output.println("\n=== HOLD NOTIFICATIONS ===");
                     hasNotifications = true;
                 }
+
                 output.println("• \"" + book.getTitle() + "\" by " + book.getAuthor() +
                         " is now available for you to borrow!");
                 output.println("  You can borrow it from the main menu.");
@@ -569,6 +581,13 @@ public class LibrarySystem {
         Book book = findBookByTitle(bookTitle);
         return book != null && "Available".equals(book.getStatus());
     }
+
+    public boolean userHasHold(String bookTitle, String username) {
+        Book book = findBookByTitle(bookTitle);
+        User user = userManager.findUserByUsername(username);
+        return book != null && user != null && book.hasHold(user);
+    }
+
 
 
 }

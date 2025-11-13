@@ -36,33 +36,85 @@ Feature: Library Management System
     And book "The Great Gatsby" appears as Checked Out to user "bob"
 
 
-#Feature: Calculator Operations
-#  As a user
-#  I want to perform basic arithmetic operations
-#  So that I can calculate values
-#
-#  Scenario: Add two numbers
-#    Given I have a calculator
-#    When I add 5 and 3
-#    Then the result should be 8
-#
-#  Scenario: Subtract two numbers
-#    Given I have a calculator
-#    When I subtract 3 from 10
-#    Then the result should be 7
-#
-#  Scenario Outline: Multiple additions
-#    Given I have a calculator
-#    When I add <num1> and <num2>
-#    Then the result should be <expected>
-#
-#    Examples:
-#      | num1 | num2 | expected |
-#      | 1    | 1    | 2        |
-#      | 10   | 20   | 30       |
-#      | -5   | 5    | 0        |
-#      | 100  | 200  | 300      |
-#
+  Scenario: multiple_holds_queue_processing
+    Given the library system is initialized with users and books
+
+    # Alice borrows the book first
+    When user "alice" logs in
+    And user "alice" borrows book "1984"
+    Then user "alice" is the current borrower of "1984"
+    And user "alice" logs out
+
+    # Bob places first hold
+    When user "bob" logs in
+    And book "1984" appears as Checked Out to user "bob"
+    And user "bob" attempts to borrow book "1984"
+    Then the borrow operation fails due to book being unavailable
+    And user "bob" places a hold on book "1984"
+    Then user "bob" has a hold on book "1984"
+    And the hold queue for "1984" has 1 user
+    And user "bob" logs out
+
+    # Charlie places second hold
+    When user "charlie" logs in
+    And book "1984" appears as Checked Out to user "charlie"
+    And user "charlie" attempts to borrow book "1984"
+    Then the borrow operation fails due to book being unavailable
+    And user "charlie" places a hold on book "1984"
+    Then user "charlie" has a hold on book "1984"
+    And the hold queue for "1984" has 2 users
+    And user "charlie" logs out
+
+    # Alice returns book -> Bob should get notification
+    When user "alice" logs in
+    And user "alice" returns book "1984"
+    Then book "1984" appears as On Hold to user "alice"
+    And user "bob" has a notification for book "1984"
+    And user "charlie" does not have a notification for book "1984"
+    And user "alice" logs out
+
+    # Charlie tries to borrow the book (cannot as he is 2nd in line)
+    When user "charlie" logs in
+    And user "charlie" attempts to borrow book "1984"
+    Then the borrow operation fails due to user already having a hold
+    And user "charlie" logs out
+
+    # Bob borrows the reserved book
+    When user "bob" logs in
+    Then user "bob" has a notification for book "1984"
+    And book "1984" appears as Available to user "bob"
+    And user "bob" borrows book "1984"
+    Then user "bob" is the current borrower of "1984"
+    And user "bob" no longer has a hold on book "1984"
+    And the hold queue for "1984" has 1 user
+    And user "bob" logs out
+
+    # Verify Charlie is now next in queue (but no notification yet since book is checked out)
+    When user "charlie" logs in
+    Then user "charlie" does not have a notification for book "1984"
+    And the hold queue for "1984" has 1 user
+    And user "charlie" is next in line for book "1984"
+    And user "charlie" logs out
+
+    # Bob returns book -> Charlie gets notification
+    When user "bob" logs in
+    And user "bob" returns book "1984"
+    Then book "1984" appears as On Hold to user "bob"
+    And book "1984" appears as On Hold to user "alice"
+    And user "charlie" has a notification for book "1984"
+    And user "bob" logs out
+
+    # Charlie can now borrow the book
+    When user "charlie" logs in
+    Then user "charlie" has a notification for book "1984"
+    And book "1984" appears as Available to user "charlie"
+    And user "charlie" borrows book "1984"
+    Then user "charlie" is the current borrower of "1984"
+    And the hold queue for "1984" has 0 users
+
+
+
+
 #  Scenario Outline: Multiple subtractions
 #    Given I have a calculator
 #    When I subtract <num2> from <num1>
