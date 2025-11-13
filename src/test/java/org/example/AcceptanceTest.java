@@ -17,24 +17,24 @@ public class AcceptanceTest {
     @DisplayName("A-TEST-01: Multi-User Borrow and Return with Availability Validated")
     void A_TEST_01() {
         //ARRANGE
-        Library library = new Library();
+        LibrarySystem library = new LibrarySystem();
         library.setUpLibrary();
 
         Catalogue catalogue = library.getCatalogue();
 
         UserManager userManager = library.getUserManager();
-        User user1 = userManager.getUser(1); // Get user "vish"
-        User user2 = userManager.getUser(2); // Get user "bob"
+        User user1 = userManager.getUser(0); // Get user "alice"
+        User user2 = userManager.getUser(1); // Get user "bob"
 
         StringWriter output = new StringWriter();
         PrintWriter writer = new PrintWriter(output);
 
         // UC-01: USER AUTHENTICATION - User1 login
-        String input1 = "vish\nvish123\n";
+        String input1 = "alice\npass123\n";
         Scanner scanner1 = new Scanner(input1);
         User loggedInUser1 = library.authenticateUser(scanner1, writer);
         assertEquals(user1, loggedInUser1);
-        assertTrue(output.toString().contains("Login successful! Welcome, vish"));
+        assertTrue(output.toString().contains("Login successful! Welcome, alice"));
         assertEquals(user1, library.getCurrentUser());
 
         // UC-02: BOOK BORROWING - User1 borrows book 1 : Great Gatsby
@@ -48,7 +48,7 @@ public class AcceptanceTest {
         // Verify book 1 is checked out by user1
         Book book1 = catalogue.getBook(0);
         assertEquals("Checked Out", book1.getStatus());
-        assertEquals("Great Gatsby", book1.getTitle());
+        assertEquals("The Great Gatsby", book1.getTitle());
         assertEquals(user1, book1.getCurrentBorrower());
 
         // Verify due date calculation and display
@@ -64,7 +64,7 @@ public class AcceptanceTest {
         assertTrue(output.toString().contains("logged out successfully"));
 
         // UC-01: USER AUTHENTICATION - User2 login
-        String input3 = "bob\nbob123\n";
+        String input3 = "bob\npass456\n";
         Scanner scanner3 = new Scanner(input3);
         output.getBuffer().setLength(0); // reset
         User loggedInUser2 = library.authenticateUser(scanner3, writer);
@@ -90,12 +90,12 @@ public class AcceptanceTest {
         assertTrue(output.toString().contains("logged out successfully"));
 
         // UC-01: USER AUTHENTICATION - User1 logins again
-        String input6 = "vish\nvish123\n";
+        String input6 = "alice\npass123\n";
         Scanner scanner6 = new Scanner(input6);
         output.getBuffer().setLength(0); // reset
         User loggedInUser1Again = library.authenticateUser(scanner6, writer);
         assertEquals(user1, loggedInUser1Again);
-        assertTrue(output.toString().contains("Login successful! Welcome, vish"));
+        assertTrue(output.toString().contains("Login successful! Welcome, alice"));
         assertEquals(user1, library.getCurrentUser());
 
 
@@ -120,7 +120,7 @@ public class AcceptanceTest {
 
         // Step 3: Process the return transaction
         output.getBuffer().setLength(0); // reset
-        boolean returnResult = library.processBookReturn(book1, scanner7, writer);
+        boolean returnResult = library.processBookReturn(book1, writer);
         assertTrue(returnResult);
         assertTrue(output.toString().contains("Book returned successfully"));
 
@@ -135,7 +135,7 @@ public class AcceptanceTest {
         assertTrue(output.toString().contains("logged out successfully"));
 
         // UC-01: USER AUTHENTICATION - User2 logins again
-        String input8 = "bob\nbob123\n";
+        String input8 = "bob\npass456\n";
         Scanner scanner8 = new Scanner(input8);
         output.getBuffer().setLength(0); // reset
         User loggedInUser2Again = library.authenticateUser(scanner8, writer);
@@ -170,7 +170,7 @@ public class AcceptanceTest {
         // UC-01
 
         // ARRANGE
-        Library library = new Library();
+        LibrarySystem library = new LibrarySystem();
         library.setUpLibrary();
         Catalogue catalogue = library.getCatalogue();
         UserManager userManager = library.getUserManager();
@@ -187,16 +187,16 @@ public class AcceptanceTest {
         PrintWriter writer = new PrintWriter(output);
 
         // VALID LOGIN - User successfully authenticates
-        String validInput1 = "vish\nvish123\n";
+        String validInput1 = "alice\npass123\n";
         Scanner scanner1 = new Scanner(validInput1);
-        User validUser = userManager.getUser(1); // "vish"
+        User validUser = userManager.getUser(0); // "alice"
 
         User loggedInUser = library.authenticateUser(scanner1, writer);
         String outputAfterValidLogin = output.toString();
 
         // Verify valid login succeeds
         assertEquals(validUser, loggedInUser);
-        assertTrue(outputAfterValidLogin.contains("Login successful! Welcome, vish"));
+        assertTrue(outputAfterValidLogin.contains("Login successful! Welcome, alice"));
         assertEquals(validUser, library.getCurrentUser());
 
         //MENU DISPLAY - Displays available options after login
@@ -223,7 +223,7 @@ public class AcceptanceTest {
         // Tested in this order: wrong credentials --> wrong credentials--> correct credentials
         String multipleFailuresInput = "wronguser\nwrongpass\n" +     //First failure
                 "invalid\npassword\n" +                                 //Second failure
-                "vish\nvish123\n";                                      //Final success!
+                "alice\npass123\n";                                      //Final success!
         Scanner scanner2 = new Scanner(multipleFailuresInput);
         StringWriter output2 = new StringWriter();
         PrintWriter writer2 = new PrintWriter(output2);
@@ -243,7 +243,7 @@ public class AcceptanceTest {
 
         // Verify the loop eventually succeeds
         assertEquals(validUser, finalUser);
-        assertTrue(loopOutput.contains("Login successful! Welcome, vish"));
+        assertTrue(loopOutput.contains("Login successful! Welcome, alice"));
     }
 
     // Helper to count how many times a string appears in text

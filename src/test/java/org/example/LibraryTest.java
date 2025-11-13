@@ -12,7 +12,7 @@ import java.util.Scanner;
 import java.time.LocalDate;
 
 public class LibraryTest {
-    private Library library;
+    private LibrarySystem library;
     private UserManager userManager;
     private Catalogue catalogue;
 
@@ -21,7 +21,7 @@ public class LibraryTest {
 
     @BeforeEach
     void setUp() {
-        library = new Library();
+        library = new LibrarySystem();
         library.setUpLibrary();
 
         userManager = library.getUserManager();
@@ -44,18 +44,18 @@ public class LibraryTest {
     void RESP_01_test_02(){
         // Test first book (index 0)
         Book firstBook = catalogue.getBook(0);
-        assertEquals("Great Gatsby", firstBook.getTitle());
+        assertEquals("The Great Gatsby", firstBook.getTitle());
         assertEquals("F. Scott Fitzgerald", firstBook.getAuthor());
 
         // Test tenth book (index 9)
         Book tenthBook = catalogue.getBook(9);
-        assertEquals("The Hobbit", tenthBook.getTitle());
-        assertEquals("J.R.R. Tolkien", tenthBook.getAuthor());
+        assertEquals("Jane Eyre", tenthBook.getTitle());
+        assertEquals("Charlotte Bronte", tenthBook.getAuthor());
 
         // Test twentieth book (index 19)
         Book twentiethBook = catalogue.getBook(19);
-        assertEquals("1984", twentiethBook.getTitle());
-        assertEquals("George Orwell", twentiethBook.getAuthor());
+        assertEquals("Ulysses", twentiethBook.getTitle());
+        assertEquals("James Joyce", twentiethBook.getAuthor());
     }
 
     @Test
@@ -122,10 +122,10 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-03: Return authenticated user object for valid credentials")
     void RESP_03_test_2() {
-        Scanner input = new Scanner("vish\nvish123\n");
+        Scanner input = new Scanner("alice\npass123\n");
         User authenticatedUser = library.attemptAuthentication(input, writer);
 
-        assertEquals("vish", authenticatedUser.getUsername());
+        assertEquals("alice", authenticatedUser.getUsername());
     }
 
     @Test
@@ -133,7 +133,7 @@ public class LibraryTest {
     void RESP_03_test_3() {
         Scanner input = new Scanner(
                 "bob\nwrongpassword\n" +  // first attempt (fail)
-                "vish\nvish123\n"    // second attempt (success)
+                "alice\npass123\n"    // second attempt (success)
         );
 
         // Call authenticateUser which retries until login is successful
@@ -142,7 +142,7 @@ public class LibraryTest {
 
         // Check that the user is eventually authenticated
         assertNotNull(authenticatedUser);
-        assertEquals("vish", authenticatedUser.getUsername());
+        assertEquals("alice", authenticatedUser.getUsername());
 
         // Check that username/password prompts is displayed 2 times
         int usernamePromptCount = outputText.split("Username:").length - 1;
@@ -154,7 +154,7 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-03: Display login success message for valid credentials")
     void RESP_03_test_4() {
-        Scanner input = new Scanner("vish\nvish123\n");
+        Scanner input = new Scanner("alice\npass123\n");
         library.attemptAuthentication(input, writer);
         writer.flush();
         String outputText = output.toString();
@@ -259,6 +259,7 @@ public class LibraryTest {
 
         // Check that it contains correct info
         Book firstBook = library.getCatalogue().getBook(0);
+        assertNotNull(firstBookLine);
         assertTrue(firstBookLine.contains(firstBook.getTitle()));
         assertTrue(firstBookLine.contains(firstBook.getAuthor()));
         assertTrue(firstBookLine.contains(firstBook.getStatus()));
@@ -339,7 +340,7 @@ public class LibraryTest {
         String outputText = output.toString();
 
         assertTrue(outputText.contains("Enter book number to borrow"));
-        assertTrue(outputText.contains("Selected Book: The Hobbit by J.R.R. Tolkien"));
+        assertTrue(outputText.contains("Selected Book: Jane Eyre by Charlotte Bronte"));
         assertTrue(outputText.contains("Confirm borrowing? (yes/no)"));
         assertTrue(outputText.contains("Book borrowed successfully"));
     }
@@ -700,7 +701,7 @@ public class LibraryTest {
 
         // Get book from the catalogue to test if status is Available
         Book bookToReturn = catalogue.getBook(5);
-        library.processBookReturn(bookToReturn, new Scanner(System.in), writer);
+        library.processBookReturn(bookToReturn, writer);
 
         assertEquals("Available", bookToReturn.getStatus());
     }
@@ -720,7 +721,7 @@ public class LibraryTest {
 
         // Get book from the catalogue to test if status is Available
         Book bookToReturn = catalogue.getBook(5);
-        library.processBookReturn(bookToReturn, new Scanner(System.in), writer);
+        library.processBookReturn(bookToReturn, writer);
 
         assertNull(bookToReturn.getCurrentBorrower());
     }
@@ -746,7 +747,7 @@ public class LibraryTest {
         Scanner selectInput = new Scanner("1\n");
         library.selectBookToReturn(selectInput, writer);
 
-        library.processBookReturn(book, new Scanner(System.in), writer);
+        library.processBookReturn(book, writer);
 
         assertEquals("On Hold", book.getStatus());
     }
@@ -768,7 +769,7 @@ public class LibraryTest {
         library.displayBorrowedBooks(user1, writer);
         Scanner selectInput = new Scanner("1\n");
         library.selectBookToReturn(selectInput, writer);
-        library.processBookReturn(book, new Scanner(System.in), writer);
+        library.processBookReturn(book, writer);
 
         assertNull(book.getCurrentBorrower());
     }
@@ -870,12 +871,11 @@ public class LibraryTest {
     @Test
     @DisplayName("RESP-18: System returns to authentication after session ends")
     void RESP_18_test_1() {
-        Library library = new Library();
         library.setUpLibrary();
         // login -> logout -> "no" to exit
-        Scanner input = new Scanner("vish\nvish123\n3\nno\n");
+        Scanner input = new Scanner("alice\npass123\n3\nno\n");
 
-        Library.runLibrarySystem(library, input, writer);
+        LibrarySystem.runLibrarySystem(library, input, writer);
         writer.flush();
         String outputText = output.toString();
 
