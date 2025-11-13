@@ -588,6 +588,9 @@ public class LibrarySystem {
         return book != null && user != null && book.hasHold(user);
     }
 
+    public boolean isAtBorrowingLimit(String username) {
+        return getBorrowedBooksCount(username) >= 3;
+    }
 
 
 }

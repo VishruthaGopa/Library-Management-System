@@ -112,7 +112,59 @@ Feature: Library Management System
     Then user "charlie" is the current borrower of "1984"
     And the hold queue for "1984" has 0 users
 
+  Scenario: borrowing_limit_and_hold_interactions
+    Given the library system is initialized with users and books
 
+  # Alice reaches borrowing limit
+    When user "alice" logs in
+    And user "alice" borrows book "The Great Gatsby"
+    And user "alice" borrows book "To Kill a Mockingbird"
+    And user "alice" borrows book "1984"
+    Then user "alice" has 3 books borrowed
+    And user "alice" is at borrowing limit
+
+  # Alice can place holds at borrowing limit
+    When user "alice" places a hold on book "Pride and Prejudice"
+    Then user "alice" has a hold on book "Pride and Prejudice"
+    And user "alice" logs out
+
+  # Bob borrows the book Alice has on hold
+    When user "bob" logs in
+    And user "bob" borrows book "Pride and Prejudice"
+    Then user "bob" is the current borrower of "Pride and Prejudice"
+    And user "bob" logs out
+
+  # Bob returns the book while Alice is STILL at borrowing limit
+    When user "bob" logs in
+    And user "bob" returns book "Pride and Prejudice"
+    Then book "Pride and Prejudice" appears as On Hold to user "bob"
+    And user "bob" logs out
+
+  # Alice gets notification even though she's STILL at borrowing limit
+    When user "alice" logs in
+    # Notification regardless of capacity
+    Then user "alice" has a notification for book "Pride and Prejudice"
+    And book "Pride and Prejudice" appears as Available to user "alice"
+     # Still at limit
+    And user "alice" has 3 books borrowed
+    And user "alice" is at borrowing limit
+
+  # Alice cannot borrow due to limit, but keeps notification
+    When user "alice" attempts to borrow book "Pride and Prejudice"
+    Then the borrow operation fails due to borrowing limit
+    And user "alice" has 3 books borrowed
+    And user "alice" has a notification for book "Pride and Prejudice"
+
+  # Alice returns a book to free up capacity
+    When user "alice" returns book "The Great Gatsby"
+    Then user "alice" has 2 books borrowed
+    And user "alice" is not at borrowing limit
+
+  # Now Alice can borrow her held book
+    When user "alice" borrows book "Pride and Prejudice"
+    Then user "alice" is the current borrower of "Pride and Prejudice"
+    And user "alice" has 3 books borrowed
+    And user "alice" no longer has a hold on book "Pride and Prejudice"
 
 
 #  Scenario Outline: Multiple subtractions

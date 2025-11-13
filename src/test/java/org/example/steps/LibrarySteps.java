@@ -207,6 +207,29 @@ public class LibrarySteps {
         System.out.println("checkBookAvailability for charlie" + library.checkBookAvailability("charlie", bookTitle));
     }
 
+    @Then("user {string} is at borrowing limit")
+    public void user_is_at_borrowing_limit(String username) {
+        boolean atLimit = library.isAtBorrowingLimit(username);
+        assertTrue(atLimit, "User " + username + " should be at borrowing limit");
+        System.out.println("User " + username + " is at borrowing limit - Verified");
+    }
+
+    @Then("user {string} is not at borrowing limit")
+    public void user_is_not_at_borrowing_limit(String username) {
+        boolean atLimit = library.isAtBorrowingLimit(username);
+        assertFalse(atLimit, "User " + username + " should not be at borrowing limit");
+        System.out.println("User " + username + " is not at borrowing limit - Verified");
+    }
+
+    @Then("the borrow operation fails due to borrowing limit")
+    public void borrow_operation_fails_due_to_borrowing_limit() {
+        assertFalse(operationSuccess, "Borrow operation should fail");
+        assertEquals("AT_BORROWING_LIMIT", operationResult,
+                "Operation should fail with AT_BORROWING_LIMIT, but got: " + operationResult);
+        System.out.println("Borrow operation failed due to borrowing limit - Verified");
+    }
+
+
 //    private int result;
 //    private Calculator calculator;
 //
