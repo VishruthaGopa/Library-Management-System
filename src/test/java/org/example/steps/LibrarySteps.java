@@ -70,6 +70,12 @@ public class LibrarySteps {
         assertTrue(isAvailable, "Book " + bookTitle + " should be available");
     }
 
+    @Then("book {string} is unavailable")
+    public void book_is_unavailable(String bookTitle) {
+        boolean isAvailable = library.isBookAvailable(bookTitle);
+        assertFalse(isAvailable, "Book " + bookTitle + " should be unavailable");
+    }
+
     @Then("user {string} has {int} book(s) borrowed")
     public void user_should_have_books_borrowed(String username, int expectedCount) {
         int actualCount = library.getBorrowedBooksCount(username);
@@ -178,5 +184,15 @@ public class LibrarySteps {
     public void all_books_show_as_available_when_none_are_borrowed() {
         boolean allAvailable = library.areAllBooksAvailable();
         assertTrue(allAvailable, "All books should show as available when none are borrowed");
+    }
+
+
+    @Then("the hold queue for {string} contains users in order: {string}")
+    public void verify_hold_queue_order(String bookTitle, String expectedOrder) {
+        Book book = library.findBookByTitle(bookTitle);
+        String actualOrder = book.getHoldQueueOrderUsernames();
+
+        assertEquals(expectedOrder, actualOrder,
+                "Hold queue order mismatch for " + bookTitle);
     }
 }

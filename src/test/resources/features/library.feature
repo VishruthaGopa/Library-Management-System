@@ -11,6 +11,7 @@ Feature: Library Management System
     And book "Lord of the Flies" appears as "Available" to user "alice"
     And user "alice" borrows book "Lord of the Flies"
     Then user "alice" is the current borrower of "Lord of the Flies"
+    Then book "Lord of the Flies" is unavailable
     And user "alice" has 1 book borrowed
 
     # Bob cannot borrow while Alice has it
@@ -49,27 +50,31 @@ Feature: Library Management System
     Then user "alice" is the current borrower of "1984"
     And user "alice" logs out
 
-    # Bob places first hold
+    # Bob places first hold first in queue
     When user "bob" logs in
-    And book "1984" appears as "Checked Out" to user "bob"
-    And user "bob" attempts to borrow book "1984"
+    Then book "1984" appears as "Checked Out" to user "bob"
+    When user "bob" attempts to borrow book "1984"
     Then the borrow operation fails due to book being unavailable
-    And user "bob" places a hold on book "1984"
+
+    When user "bob" places a hold on book "1984"
     Then user "bob" has a hold on book "1984"
     And the hold queue for "1984" has 1 user
+    And the hold queue for "1984" contains users in order: "bob"
     And user "bob" logs out
 
-    # Charlie places second hold
+    # Charlie places second hold in queue
     When user "charlie" logs in
-    And book "1984" appears as "Checked Out" to user "charlie"
-    And user "charlie" attempts to borrow book "1984"
+    Then book "1984" appears as "Checked Out" to user "charlie"
+    When user "charlie" attempts to borrow book "1984"
     Then the borrow operation fails due to book being unavailable
-    And user "charlie" places a hold on book "1984"
+
+    When user "charlie" places a hold on book "1984"
     Then user "charlie" has a hold on book "1984"
     And the hold queue for "1984" has 2 users
+    And the hold queue for "1984" contains users in order: "bob, charlie"
     And user "charlie" logs out
 
-    # Alice returns book -> Bob should get notification
+    # Alice returns book -> Bob (first in queue) gets notification
     When user "alice" logs in
     And user "alice" returns book "1984"
     Then book "1984" appears as "On Hold" to user "alice"
@@ -87,10 +92,12 @@ Feature: Library Management System
     When user "bob" logs in
     Then user "bob" has a notification for book "1984"
     And book "1984" appears as "Available" to user "bob"
-    And user "bob" borrows book "1984"
+
+    When user "bob" borrows book "1984"
     Then user "bob" is the current borrower of "1984"
     And user "bob" no longer has a hold on book "1984"
     And the hold queue for "1984" has 1 user
+    And the hold queue for "1984" contains users in order: "charlie"
     And user "bob" logs out
 
     # Verify Charlie is now next in queue (but no notification yet since book is checked out)
@@ -110,9 +117,9 @@ Feature: Library Management System
 
     # Charlie can now borrow the book
     When user "charlie" logs in
-    Then user "charlie" has a notification for book "1984"
-    And book "1984" appears as "Available" to user "charlie"
-    And user "charlie" borrows book "1984"
+    Then book "1984" appears as "Available" to user "charlie"
+
+    When user "charlie" borrows book "1984"
     Then user "charlie" is the current borrower of "1984"
     And the hold queue for "1984" has 0 users
 

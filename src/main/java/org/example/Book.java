@@ -1,6 +1,9 @@
 package org.example;
 import java.util.Queue;
 import java.util.LinkedList;
+import java.util.List;
+import java.util.ArrayList;
+
 import java.time.LocalDate;
 
 public class Book {
@@ -95,5 +98,14 @@ public class Book {
     public boolean hasHolds() {
         return !holdQueue.isEmpty();
     }
+
+    public String getHoldQueueOrderUsernames() {
+        List<String> userNames = new ArrayList<>();
+        for (User user : holdQueue) {
+            userNames.add(user.getUsername());
+        }
+        return String.join(", ", userNames);
+    }
+
 
 }
