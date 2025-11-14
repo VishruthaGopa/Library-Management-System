@@ -1,39 +1,43 @@
 Feature: Library Management System
-  As a library user
-  I want to manage book borrowing, returns, and placing holds on books
-  So that I can share resources
+  As a registered library user
+  I want to log in to my account to borrow books, return them, and put books on hold, and be able to log out
+  So that I can easily share books with other library users.
 
   Scenario: A1_scenario
     Given the library system is initialized with users and books
 
+    # Alice borrows the book
     When user "alice" logs in
-    And book "The Great Gatsby" appears as Available to user "alice"
-    And user "alice" borrows book "The Great Gatsby"
-    Then user "alice" is the current borrower of "The Great Gatsby"
+    And book "Lord of the Flies" appears as "Available" to user "alice"
+    And user "alice" borrows book "Lord of the Flies"
+    Then user "alice" is the current borrower of "Lord of the Flies"
     And user "alice" has 1 book borrowed
 
+    # Bob cannot borrow while Alice has it
     When user "alice" logs out
     And user "bob" logs in
-    Then book "The Great Gatsby" appears as Checked Out to user "bob"
+    Then book "Lord of the Flies" appears as "Checked Out" to user "bob"
 
-    When user "bob" attempts to borrow book "The Great Gatsby"
+    When user "bob" attempts to borrow book "Lord of the Flies"
     Then the borrow operation fails due to book being unavailable
     And user "bob" has 0 books borrowed
 
+    # Alice returns and Bob can borrow
     When user "bob" logs out
     And user "alice" logs in
-    And user "alice" returns book "The Great Gatsby"
-    Then book "The Great Gatsby" is available
+    And user "alice" returns book "Lord of the Flies"
+    Then book "Lord of the Flies" is available
     And user "alice" has 0 books borrowed
 
+    # Bob successfully borrows after return
     When user "alice" logs out
     And user "bob" logs in
-    Then book "The Great Gatsby" appears as Available to user "bob"
+    Then book "Lord of the Flies" appears as "Available" to user "bob"
 
-    When user "bob" borrows book "The Great Gatsby"
-    Then user "bob" is the current borrower of "The Great Gatsby"
+    When user "bob" borrows book "Lord of the Flies"
+    Then user "bob" is the current borrower of "Lord of the Flies"
     And user "bob" has 1 book borrowed
-    And book "The Great Gatsby" appears as Checked Out to user "bob"
+    And book "Lord of the Flies" appears as "Checked Out" to user "bob"
 
 
   Scenario: multiple_holds_queue_processing
@@ -47,7 +51,7 @@ Feature: Library Management System
 
     # Bob places first hold
     When user "bob" logs in
-    And book "1984" appears as Checked Out to user "bob"
+    And book "1984" appears as "Checked Out" to user "bob"
     And user "bob" attempts to borrow book "1984"
     Then the borrow operation fails due to book being unavailable
     And user "bob" places a hold on book "1984"
@@ -57,7 +61,7 @@ Feature: Library Management System
 
     # Charlie places second hold
     When user "charlie" logs in
-    And book "1984" appears as Checked Out to user "charlie"
+    And book "1984" appears as "Checked Out" to user "charlie"
     And user "charlie" attempts to borrow book "1984"
     Then the borrow operation fails due to book being unavailable
     And user "charlie" places a hold on book "1984"
@@ -68,7 +72,7 @@ Feature: Library Management System
     # Alice returns book -> Bob should get notification
     When user "alice" logs in
     And user "alice" returns book "1984"
-    Then book "1984" appears as On Hold to user "alice"
+    Then book "1984" appears as "On Hold" to user "alice"
     And user "bob" has a notification for book "1984"
     And user "charlie" does not have a notification for book "1984"
     And user "alice" logs out
@@ -82,7 +86,7 @@ Feature: Library Management System
     # Bob borrows the reserved book
     When user "bob" logs in
     Then user "bob" has a notification for book "1984"
-    And book "1984" appears as Available to user "bob"
+    And book "1984" appears as "Available" to user "bob"
     And user "bob" borrows book "1984"
     Then user "bob" is the current borrower of "1984"
     And user "bob" no longer has a hold on book "1984"
@@ -99,15 +103,15 @@ Feature: Library Management System
     # Bob returns book -> Charlie gets notification
     When user "bob" logs in
     And user "bob" returns book "1984"
-    Then book "1984" appears as On Hold to user "bob"
-    And book "1984" appears as On Hold to user "alice"
+    Then book "1984" appears as "On Hold" to user "bob"
+    And book "1984" appears as "On Hold" to user "alice"
     And user "charlie" has a notification for book "1984"
     And user "bob" logs out
 
     # Charlie can now borrow the book
     When user "charlie" logs in
     Then user "charlie" has a notification for book "1984"
-    And book "1984" appears as Available to user "charlie"
+    And book "1984" appears as "Available" to user "charlie"
     And user "charlie" borrows book "1984"
     Then user "charlie" is the current borrower of "1984"
     And the hold queue for "1984" has 0 users
@@ -120,7 +124,7 @@ Feature: Library Management System
     When user "alice" logs in
     And user "alice" borrows book "The Great Gatsby"
     And user "alice" borrows book "To Kill a Mockingbird"
-    And user "alice" borrows book "1984"
+    And user "alice" borrows book "Animal Farm"
     Then user "alice" has 3 books borrowed
     And user "alice" is at borrowing limit
 
@@ -144,14 +148,14 @@ Feature: Library Management System
   # Bob returns the book while Alice is STILL at borrowing limit
     When user "bob" logs in
     And user "bob" returns book "Pride and Prejudice"
-    Then book "Pride and Prejudice" appears as On Hold to user "bob"
+    Then book "Pride and Prejudice" appears as "On Hold" to user "bob"
     And user "bob" logs out
 
   # Alice gets notification even though she's STILL at borrowing limit
     When user "alice" logs in
     # Notification regardless of capacity
     Then user "alice" has a notification for book "Pride and Prejudice"
-    And book "Pride and Prejudice" appears as Available to user "alice"
+    And book "Pride and Prejudice" appears as "Available" to user "alice"
      # Still at limit
     And user "alice" has 3 books borrowed
     And user "alice" is at borrowing limit
@@ -177,12 +181,10 @@ Feature: Library Management System
   Scenario Outline: no_books_borrowed_scenario
     Given the library system is initialized with users and books
     When user "<username>" logs in
-    Then user "<username>" has 0 books borrowed
-    When user "<username>" attempts to return
+    And user "<username>" attempts to return
     Then user "<username>" cannot proceed with return due to no borrowed books
     And user "<username>" has 0 books borrowed
-    Then all books show as available when none are borrowed
-    And user "<username>" logs out
+    And all books show as available when none are borrowed
 
     Examples:
       | username |
