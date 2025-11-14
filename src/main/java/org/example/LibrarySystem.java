@@ -254,7 +254,7 @@ public class LibrarySystem {
                         break; //return to menu
                     }
                     // Only proceed if user has books to return
-                    boolean hasBooks = displayBorrowedBooks(user, output);
+                    displayBorrowedBooks(user, output);
                     boolean returnSelection = selectBookToReturn(input, output);
                     if (!returnSelection) {
                         break;

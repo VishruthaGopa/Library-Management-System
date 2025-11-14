@@ -599,16 +599,14 @@ public class LibraryTest {
     }
 
     @Test
-    @DisplayName("RESP-13: Display message when no books are borrowed")
+    @DisplayName("RESP-13: Cannot return when no books are borrowed")
     void RESP_13_test_2() {
         User testUser = userManager.getUser(0);
 
         //user has no borrowed books
-        library.displayBorrowedBooks(testUser, writer);
-        writer.flush();
-        String outputText = output.toString();
+        boolean canReturn= library.canProceedWithReturn(testUser.getUsername());
 
-        assertTrue(outputText.contains("No books currently borrowed"));
+        assertFalse(canReturn);
     }
 
     // RESP-14

@@ -77,7 +77,7 @@ public class LibrarySteps {
     }
 
     @Then("user {string} has {int} book(s) borrowed")
-    public void user_should_have_books_borrowed(String username, int expectedCount) {
+    public void user_has_number_of_books_borrowed(String username, int expectedCount) {
         int actualCount = library.getBorrowedBooksCount(username);
         assertEquals(expectedCount, actualCount, "User " + username + " should have " + expectedCount + " books borrowed");
     }
@@ -85,8 +85,7 @@ public class LibrarySteps {
     @Then("the borrow operation fails due to book being unavailable")
     public void borrow_operation_should_fail_due_to_book_unavailable() {
         assertFalse(operationSuccess, "Borrow operation should fail");
-        assertEquals("BOOK_UNAVAILABLE", operationResult,
-                "Operation should fail with BOOK_UNAVAILABLE");
+        assertEquals("BOOK_UNAVAILABLE", operationResult, "Operation should fail with BOOK_UNAVAILABLE");
     }
 
     @Then("the borrow operation fails due to user already having a hold")
@@ -100,9 +99,7 @@ public class LibrarySteps {
     public void book_appears_as_status_to_user(String bookTitle, String expectedStatus, String username) {
         Book book = library.findBookByTitle(bookTitle);
         String actualStatus = library.getDisplayStatusForCurrentUser(book);
-
-        assertTrue(actualStatus.startsWith(expectedStatus),
-                "User " + username + " should see that " + bookTitle + " starts with '" + expectedStatus + "', but sees: '" + actualStatus + "'");
+        assertTrue(actualStatus.startsWith(expectedStatus), "User " + username + " should see that " + bookTitle + " starts with '" + expectedStatus + "', but sees: '" + actualStatus + "'");
     }
 
     @When("user {string} places a hold on book {string}")
@@ -166,8 +163,7 @@ public class LibrarySteps {
     @Then("the borrow operation fails due to borrowing limit")
     public void borrow_operation_fails_due_to_borrowing_limit() {
         assertFalse(operationSuccess, "Borrow operation should fail");
-        assertEquals("AT_BORROWING_LIMIT", operationResult,
-                "Operation should fail with AT_BORROWING_LIMIT, but got: " + operationResult);
+        assertEquals("AT_BORROWING_LIMIT", operationResult, "Operation should fail with AT_BORROWING_LIMIT, but got: " + operationResult);
     }
 
     @When("user {string} attempts to return")
