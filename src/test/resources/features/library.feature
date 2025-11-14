@@ -150,15 +150,13 @@ Feature: Library Management System
     When user "bob" logs in
     And user "bob" borrows book "Pride and Prejudice"
     Then user "bob" is the current borrower of "Pride and Prejudice"
-    And user "bob" logs out
 
   # Bob returns the book while Alice is STILL at borrowing limit
-    When user "bob" logs in
-    And user "bob" returns book "Pride and Prejudice"
+    When user "bob" returns book "Pride and Prejudice"
     Then book "Pride and Prejudice" appears as "On Hold" to user "bob"
     And user "bob" logs out
 
-  # Alice gets notification even though she's STILL at borrowing limit
+  # Alice gets notification even though she's still at borrowing limit
     When user "alice" logs in
     # Notification regardless of capacity
     Then user "alice" has a notification for book "Pride and Prejudice"
@@ -173,7 +171,7 @@ Feature: Library Management System
     And user "alice" has 3 books borrowed
     And user "alice" has a notification for book "Pride and Prejudice"
 
-  # Alice returns a book to free up capacity
+  # Alice returns a book and gains capacity
     When user "alice" returns book "The Great Gatsby"
     Then user "alice" has 2 books borrowed
     And user "alice" is not at borrowing limit
@@ -192,6 +190,7 @@ Feature: Library Management System
     Then user "<username>" cannot proceed with return due to no borrowed books
     And user "<username>" has 0 books borrowed
     And all books show as available when none are borrowed
+    And user "<username>" logs out
 
     Examples:
       | username |
