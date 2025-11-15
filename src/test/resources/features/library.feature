@@ -11,7 +11,7 @@ Feature: Library Management System
     And book "Lord of the Flies" appears as "Available" to user "alice"
     And user "alice" borrows book "Lord of the Flies"
     Then user "alice" is the current borrower of "Lord of the Flies"
-    Then book "Lord of the Flies" is unavailable
+    And book "Lord of the Flies" is unavailable
     And user "alice" has 1 book borrowed
 
     # Bob cannot borrow while Alice has it
