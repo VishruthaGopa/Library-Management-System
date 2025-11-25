@@ -196,14 +196,23 @@ function offerHold(bookTitle) {
     
     actionCell.innerHTML = `
         <div style="display: flex; flex-direction: column; gap: 8px;">
-            <button disabled style="opacity: 0.6;">Borrow</button>
-            <div style="font-weight: 600; color: #4a5568; font-size: 12px;">Would you like to place a hold?</div>
+            <button disabled style="opacity: 0.6;" data-testid="borrow-disabled-${escapeHtml(bookTitle)}">Borrow</button>
+            <div style="font-weight: 600; color: #4a5568; font-size: 12px;" data-testid="hold-prompt-${escapeHtml(bookTitle)}">Would you like to place a hold?</div>
             <div style="display: flex; gap: 5px;">
-                <button onclick="placeHold('${bookTitle.replace(/'/g, "\\'")}', true)" style="padding: 7px 14px; font-size: 12px;">✓ Yes</button>
-                <button onclick="cancelHold('${bookTitle.replace(/'/g, "\\'")}', '${rowId}')" style="padding: 7px 14px; font-size: 12px; background: #718096;">✗ No</button>
+                <button onclick="placeHold('${bookTitle.replace(/'/g, "\\'")}', true)" data-testid="hold-yes-${escapeHtml(bookTitle)}" style="padding: 7px 14px; font-size: 12px;">✓ Yes</button>
+                <button onclick="cancelHold('${bookTitle.replace(/'/g, "\\'")}', '${rowId}')" data-testid="hold-no-${escapeHtml(bookTitle)}" style="padding: 7px 14px; font-size: 12px; background: #718096;">✗ No</button>
             </div>
         </div>
     `;
+}
+
+// Cancel hold offer and restore borrow button
+function cancelHold(bookTitle, rowId) {
+    const row = document.getElementById(rowId);
+    if (row) {
+        const actionCell = row.querySelector('.action-cell');
+        actionCell.innerHTML = `<button onclick="attemptBorrow('${escapeHtml(book.title)}')" data-testid="borrow-${book.title}">Borrow</button>`;
+    }
 }
 
 // Cancel hold offer and restore borrow button
