@@ -23,14 +23,14 @@ describe('Library Book Management', () => {
           .and('contain', 'Welcome back')
           .and('contain', 'alice');
 
-        // Verify "The Great Gatsby" is available
+        // Verify "Harry Potter" is available
         // This checks the initial state before borrowing
-        cy.get('#book-row-The-Great-Gatsby').within(() => {
+        cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Available');
         });
 
-        // Alice borrows "The Great Gatsby"
-        cy.get('[data-testid="borrow-The Great Gatsby"]').click();
+        // Alice borrows "Harry Potter"
+        cy.get('[data-testid="borrow-Harry Potter"]').click();
 
         // Verify success message appears
         // This confirms the borrow operation was successful from the user's perspective
@@ -40,14 +40,14 @@ describe('Library Book Management', () => {
 
         // Verify the book now shows as "Checked Out" in the catalogue
         // This demonstrates the book status changed after borrowing
-        cy.get('#book-row-The-Great-Gatsby').within(() => {
+        cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Checked Out');
         });
 
         // Verify the book appears in Alice's borrowed books section
         // This confirms the book is associated with Alice's account
         cy.get('#borrowedBody').within(() => {
-          cy.get('[data-testid="borrowed-book-title"]').should('contain', 'The Great Gatsby');
+          cy.get('[data-testid="borrowed-book-title"]').should('contain', 'Harry Potter');
           cy.get('[data-testid="book-due-date"]').should('exist');
         });
 
@@ -73,14 +73,14 @@ describe('Library Book Management', () => {
           .and('contain', 'bob');
 
 
-        // Verify Bob cannot borrow "The Great Gatsby" (it should show as Checked Out)
+        // Verify Bob cannot borrow "Harry Potter" (it should show as Checked Out)
         // This demonstrates that only one user can have a book at a time
-        cy.get('#book-row-The-Great-Gatsby').within(() => {
+        cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Checked Out');
         });
 
         // Bob attempts to borrow the unavailable book
-        cy.get('[data-testid="borrow-The Great Gatsby"]').click();
+        cy.get('[data-testid="borrow-Harry Potter"]').click();
 
         // Verify error message appears
         // This shows the system prevents borrowing of unavailable books
@@ -90,21 +90,21 @@ describe('Library Book Management', () => {
 
         // Verify hold option appears in the book's action column
         // This confirms users are offered to place holds on unavailable books
-        cy.get('#book-row-The-Great-Gatsby').within(() => {
-          cy.get('[data-testid="hold-prompt-The Great Gatsby"]').should('be.visible');
+        cy.get('#book-row-Harry-Potter').within(() => {
+          cy.get('[data-testid="hold-prompt-Harry Potter"]').should('be.visible');
 
           // Verify the borrow button is disabled
           // This shows the button is visually present but not functional
-          cy.get('[data-testid="borrow-disabled-The Great Gatsby"]').should('be.disabled');
+          cy.get('[data-testid="borrow-disabled-Harry Potter"]').should('be.disabled');
 
           // Bob clicks No to decline the hold
           // This tests the user can decline placing a hold
-          cy.get('[data-testid="hold-no-The Great Gatsby"]').click();
+          cy.get('[data-testid="hold-no-Harry Potter"]').click();
         });
 
         // Verify the place hold offer disappears
-        cy.get('#book-row-The-Great-Gatsby').within(() => {
-          cy.get('[data-testid="hold-prompt-The Great Gatsby"]').should('not.exist');
+        cy.get('#book-row-Harry-Potter').within(() => {
+          cy.get('[data-testid="hold-prompt-Harry Potter"]').should('not.exist');
         });
 
         // Logout Bob
@@ -124,8 +124,8 @@ describe('Library Book Management', () => {
           .and('contain', 'Welcome back')
           .and('contain', 'alice');
 
-        // Alice returns "The Great Gatsby"
-        cy.get('[data-testid="return-The Great Gatsby"]').click();
+        // Alice returns "Harry Potter"
+        cy.get('[data-testid="return-Harry Potter"]').click();
 
         // Verify return success message
         // This confirms the return operation completed successfully
@@ -135,7 +135,7 @@ describe('Library Book Management', () => {
 
         // Verify the book is now Available again in the catalogue
         // This demonstrates the book became available after return
-        cy.get('#book-row-The-Great-Gatsby').within(() => {
+        cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Available');
         });
 
@@ -168,14 +168,14 @@ describe('Library Book Management', () => {
           .and('contain', 'Welcome back')
           .and('contain', 'bob');
 
-        // Verify Bob can now see "The Great Gatsby" as Available
+        // Verify Bob can now see "Harry Potter" as Available
         // This confirms the book is available to other users after return
-        cy.get('#book-row-The-Great-Gatsby').within(() => {
+        cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Available');
         });
 
         // Bob successfully borrows the book
-        cy.get('[data-testid="borrow-The Great Gatsby"]').click();
+        cy.get('[data-testid="borrow-Harry Potter"]').click();
 
         // Verify Bob's success message
         // This confirms Bob can borrow the book after Alice returned it
@@ -186,7 +186,7 @@ describe('Library Book Management', () => {
         // Verify the book appears in Bob's borrowed books section
         // This validates the complete cycle
         cy.get('#borrowedBody').within(() => {
-          cy.get('[data-testid="borrowed-book-title"]').should('contain', 'The Great Gatsby');
+          cy.get('[data-testid="borrowed-book-title"]').should('contain', 'Harry Potter');
           cy.get('[data-testid="book-due-date"]').should('exist');
         });
 
