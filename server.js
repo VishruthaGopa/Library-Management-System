@@ -159,8 +159,8 @@ function checkBookAvailability(username, bookTitle) {
         return 'CAN_BORROW';
     }
 
-    // User already has a hold on this book
-    if (book.hasHold(username)) {
+    // User already has a hold on this book BUT is not next holder
+    if (book.hasHold(username) && book.getNextHolder() !== username) {
         return 'ALREADY_HAS_HOLD';
     }
 
@@ -236,7 +236,8 @@ function checkNotifications(username) {
     const notifications = [];
     
     for (const book of catalogue) {
-        if (book.status === 'On Hold' && 
+        if (
+//        book.status === 'On Hold' &&
             book.currentBorrower === null && 
             book.getNextHolder() === username) {
             notifications.push({

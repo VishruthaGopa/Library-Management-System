@@ -8,7 +8,7 @@ describe('Library Book Management', () => {
         cy.visit('http://localhost:3000');
     });
 
-    it.skip('should allow one user to borrow a book, making it unavailable to others, then available again after return (A1_scenario)', () => {
+    it('should allow one user to borrow a book, making it unavailable to others, then available again after return (A1_scenario)', () => {
         // Login as Alice
         cy.login('alice', "pass123");// custom command
 
@@ -195,7 +195,7 @@ describe('Library Book Management', () => {
         cy.get('#borrowedCount').should('contain', '1/3');
     });
 
-    it.skip('should process multiple holds in FIFO order with proper notifications (multiple_holds_queue_processing)', () => {
+    it('should process multiple holds in FIFO order with proper notifications (multiple_holds_queue_processing)', () => {
       // Login as Alice and borrow "1984" to make it unavailable
       cy.login('alice', 'pass123');
       cy.url().should('include', '/library');
