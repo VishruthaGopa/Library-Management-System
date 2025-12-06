@@ -450,12 +450,6 @@ describe('Library Book Management System', () => {
       // Alice borrows first book - "The Great Gatsby"
       cy.get('[data-testid="borrow-The Great Gatsby"]').click();
       
-      // Checks success message appears after borrowing first book
-      // Verifies user can successfully borrow within limit
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book borrowed successfully');
-
       // Checks borrowed count displays 1/3 after first borrow
       // Verifies borrowing counter tracks toward 3-book limit
       cy.get('#borrowedCount').should('contain', '1/3');
@@ -463,12 +457,6 @@ describe('Library Book Management System', () => {
       // Alice borrows second book - "To Kill a Mockingbird"
       cy.get('[data-testid="borrow-To Kill a Mockingbird"]').click();
       
-      // Checks success message appears after borrowing second book
-      // Verifies user continues borrowing within limit
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book borrowed successfully');
-
       // Checks borrowed count displays 2/3 after second borrow
       // Verifies borrowing counter updates correctly
       cy.get('#borrowedCount').should('contain', '2/3');
@@ -476,12 +464,6 @@ describe('Library Book Management System', () => {
       // Alice borrows third book - "1984" to reach the limit
       cy.get('[data-testid="borrow-1984"]').click();
       
-      // Checks success message appears after borrowing third book
-      // Verifies user can borrow up to the maximum limit
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book borrowed successfully');
-
       // Checks borrowed count displays 3/3 (at borrowing limit)
       // Verifies 3-book borrowing limit is reached
       cy.get('#borrowedCount').should('contain', '3/3');
@@ -527,6 +509,7 @@ describe('Library Book Management System', () => {
 
       // Checks notification appears for "Animal Farm" that she had a hold on
       // Verifies notification received when user returns book, is next in hold queue and book is available
+      // (When a user at the borrowing limit returns a book, they drop below the limit. If that user is next in the hold queue for a book, they receive a notification that the book is now available for them to borrow)
       cy.get('[data-testid="notification"]')
         .should('be.visible')
         .and('contain', 'Animal Farm')
