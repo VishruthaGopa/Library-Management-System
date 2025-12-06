@@ -326,6 +326,15 @@ describe('Library Book Management System', () => {
         cy.get('[data-testid="book-status"]').should('contain', 'On Hold');
       });
 
+      // Charlie attempts to borrow the book (should fail - reserved for Bob)
+      cy.get('[data-testid="borrow-1984"]').click();
+
+      // Checks error message appears when trying to borrow reserved book
+      // Verifies only notified user can borrow reserved book
+      cy.get('[data-testid="error-message"]')
+        .should('be.visible')
+        .and('contain', 'already have a hold on this book');
+
       // Logout Charlie
       cy.get('[data-testid="logout-button"]').click();
 
@@ -413,7 +422,7 @@ describe('Library Book Management System', () => {
         .should('be.visible')
         .and('contain', '1984')
         .and('contain', 'is now available for you to borrow');
-        
+
       // Checks book shows as "Available" for Charlie
       // Verifies FIFO queue follows correct order
       cy.get('#book-row-1984').within(() => {
@@ -546,6 +555,7 @@ describe('Library Book Management System', () => {
       .should('be.visible')
       .and('contain', 'Animal Farm')
       .and('contain', 'is now available for you to borrow');
+
     // Checks "Animal Farm" shows as Available for Alice
     // Verifies held book becomes borrowable when user has capacity
     cy.get('#book-row-Animal-Farm').within(() => {
