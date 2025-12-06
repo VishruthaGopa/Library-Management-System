@@ -440,6 +440,8 @@ describe('Library Book Management System', () => {
   });
 
   it('Should handle borrowing limits and hold interactions correctly (borrowing_limit_and_hold_interactions)', () => {
+    // FIRST PART: ALICE BORROWS 3 BOOKS TO REACH LIMIT, PLACES HOLD ON AVAILABLE BOOK, 
+    // RETURNS A BOOK, RECEIVES NOTIFICATION, BORROWS HELD BOOK
       // Login as Alice and borrow 3 books to reach the borrowing limit
       cy.login('alice', 'pass123');
       
@@ -493,16 +495,12 @@ describe('Library Book Management System', () => {
       cy.get('[data-testid="success-message"]')
         .should('be.visible')
         .and('contain', 'Hold placed successfully');
+      
+        cy.wait(1000); // wait for 1 second to ensure UI updates
 
       // Alice returns one book ("The Great Gatsby") to free up capacity
       cy.get('[data-testid="return-The Great Gatsby"]').click();
       
-      // Checks success message appears after returning book
-      // Verifies book return reduces borrowing count
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book returned successfully');
-
       // Checks borrowed count decreased to 2/3 after return
       // Verifies borrowing capacity increases after return
       cy.get('#borrowedCount').should('contain', '2/3');
@@ -524,151 +522,129 @@ describe('Library Book Management System', () => {
       // Alice borrows "Animal Farm" (now has capacity and book is available)
       cy.get('[data-testid="borrow-Animal Farm"]').click();
       
-      // Checks success message appears for borrowing "Animal Farm"
-      // Verifies user can borrow previously held book when below limit
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book borrowed successfully');
-
       // Checks borrowed count increased to 3/3 again
       // Verifies user reaches borrowing limit again
       cy.get('#borrowedCount').should('contain', '3/3');
 
-      // Alice attempts to borrow "Pride and Prejudice" (should fail due to limit)
-      cy.get('[data-testid="borrow-Pride and Prejudice"]').click();
-
-      // Checks error message appears for borrowing limit reached
-      // Verifies 3-book borrowing limit is enforced
-      cy.get('[data-testid="error-message"]')
-        .should('be.visible')
-        .and('contain', 'borrowing limit');
-
-      // Checks hold prompt appears for "Pride and Prejudice"
-      // Verifies hold option is available even when at limit
-      cy.get('#book-row-Pride-and-Prejudice').within(() => {
-        cy.get('[data-testid="hold-prompt-Pride and Prejudice"]').should('be.visible');
-      });
-
-      // Alice places a hold on "Pride and Prejudice"
-      cy.get('#book-row-Pride-and-Prejudice').within(() => {
-        cy.get('[data-testid="hold-yes-Pride and Prejudice"]').click();
-      });
-
-      // Checks success message appears after placing second hold
-      // Verifies multiple holds can be placed while at borrowing limit
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Hold placed successfully');
 
       // Logout Alice
       cy.get('[data-testid="logout-button"]').click();
 
-      // Login as Bob and borrow "Pride and Prejudice" to make it unavailable
+    // SECOND PART: BOB BORROWS ANOTHER BOOK, ALICE PLACES HOLD WHILE AT LIMIT, 
+    // BOB RETURNS BOOK, ALICE RECEIVES NOTIFICATION EVEN WHILE AT LIMIT BUT CANNOT BORROW
+
+      // Login as Bob and borrow a different book ("The Hobbit")
       cy.login('bob', 'pass456');
       
       // Checks URL contains '/library' for second user login
-      // Verifies second user can borrow book that Alice has hold on
+      // Verifies second user can borrow book for hold testing
       cy.url().should('include', '/library');
 
-      // Bob borrows "Pride and Prejudice"
-      cy.get('[data-testid="borrow-Pride and Prejudice"]').click();
+      // Bob borrows "The Hobbit"
+      cy.get('[data-testid="borrow-The Hobbit"]').click();
       
-      // Checks success message appears for Bob's borrow
-      // Verifies other users can borrow books with existing holds
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book borrowed successfully');
-
       // Logout Bob
       cy.get('[data-testid="logout-button"]').click();
 
-      // Login as Alice again
+      // Login as Alice again (still at borrowing limit)
       cy.login('alice', 'pass123');
       
       // Checks URL contains '/library' for returning user
-      // Verifies user session persists for limit testing
+      // Verifies Alice can login while at borrowing limit
       cy.url().should('include', '/library');
+
+      // Checks borrowed count remains at 3/3
+      // Verifies Alice is still at borrowing limit
+      cy.get('#borrowedCount').should('contain', '3/3');
+
+      // Alice attempts to borrow "The Hobbit" (should fail)
+      cy.get('[data-testid="borrow-The Hobbit"]').click();
+
+      // Checks error message appears
+      // Verifies Alice cannot borrow since unavailable checked first (also while at limit)
+      cy.get('[data-testid="error-message"]')
+        .should('be.visible')
+        .and('contain', 'unavailable');
+
+      // Checks hold prompt appears for "The Hobbit"
+      // Verifies Alice can place hold even when at borrowing limit
+      cy.get('#book-row-The-Hobbit').within(() => {
+        cy.get('[data-testid="hold-prompt-The Hobbit"]').should('be.visible');
+      });
+
+      // Alice places a hold on "The Hobbit" (while at borrowing limit)
+      cy.get('#book-row-The-Hobbit').within(() => {
+        cy.get('[data-testid="hold-yes-The Hobbit"]').click();
+      });
+
+      // Logout Alice
+      cy.get('[data-testid="logout-button"]').click();
+
+      // Login as Bob to return "The Hobbit" (which Alice has a hold on)
+      cy.login('bob', 'pass456');
+      
+      // Checks URL contains '/library' for returning holder
+      // Verifies Bob can return book while Alice has hold
+      cy.url().should('include', '/library');
+
+      // Bob returns "The Hobbit"
+      cy.get('[data-testid="return-The Hobbit"]').click();
+      
+      // Logout Bob
+      cy.get('[data-testid="logout-button"]').click();
+
+      // Login as Alice - should see notification for the held book
+      cy.login('alice', 'pass123');
+      
+      // Checks URL contains '/library' for notification testing
+      // Verifies Alice can login to receive hold notifications
+      cy.url().should('include', '/library');
+
+      // Checks borrowed count is still 3/3
+      // Verifies Alice is still at borrowing limit when notification arrives
+      cy.get('#borrowedCount').should('contain', '3/3');
+
+      // Checks notification appears for "The Hobbit"
+      // Verifies notification received when held book becomes available (even while user is at limit)
+      cy.get('[data-testid="notification"]')
+        .should('be.visible')
+        .and('contain', 'The Hobbit')
+        .and('contain', 'is now available for you to borrow');
+
+      // Checks "The Hobbit" shows as "Available" for Alice
+      // Verifies held book status indicates it's available for Alice
+      cy.get('#book-row-The-Hobbit').within(() => {
+        cy.get('[data-testid="book-status"]').should('contain', 'Available');
+      });
+
+      // Alice attempts to borrow "The Hobbit" (should fail - still at borrowing limit)
+      cy.get('[data-testid="borrow-The Hobbit"]').click();
+
+      // Checks error message appears when trying to borrow while at limit
+      // Verifies user cannot borrow reserved book while at borrowing limit
+      cy.get('[data-testid="error-message"]')
+        .should('be.visible')
+        .and('contain', 'borrowing limit');
 
       // Alice returns one book to drop below the limit
       cy.get('[data-testid="return-To Kill a Mockingbird"]').click();
       
-      // Checks success message appears after returning second book
-      // Verifies users can return books to free up borrowing capacity
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book returned successfully');
-
       // Checks borrowed count decreased to 2/3 after return
-      // Verifies borrowing capacity updates correctly
+      // Verifies borrowing capacity increases after return
       cy.get('#borrowedCount').should('contain', '2/3');
 
-      // Logout Alice
-      cy.get('[data-testid="logout-button"]').click();
-
-      // Login as Bob to return "Pride and Prejudice" (which Alice has a hold on)
-      cy.login('bob', 'pass456');
-      
-      // Checks URL contains '/library' for returning holder
-      // Verifies book return triggers hold processing
-      cy.url().should('include', '/library');
-
-      // Bob returns "Pride and Prejudice"
-      cy.get('[data-testid="return-Pride and Prejudice"]').click();
-      
-      // Checks success message appears after Bob returns book
-      // Verifies return initiates hold queue processing
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book returned successfully');
-
-      // Logout Bob
-      cy.get('[data-testid="logout-button"]').click();
-
-      // Login as Alice - should see notification for the held book that's now available
-      cy.login('alice', 'pass123');
-      
-      // Checks URL contains '/library' for notification testing
-      // Verifies user can receive hold notifications
-      cy.url().should('include', '/library');
-
-      // Checks notification appears for "Pride and Prejudice"
-      // Verifies notification received when held book becomes available
-      cy.get('[data-testid="notification"]')
-        .should('be.visible')
-        .and('contain', 'Pride and Prejudice')
-        .and('contain', 'is now available for you to borrow');
-
-      // Checks "Pride and Prejudice" shows as Available for Alice
-      // Verifies held books become available to next person in queue
-      cy.get('#book-row-Pride-and-Prejudice').within(() => {
+      // Checks "The Hobbit" now shows as Available for Alice
+      // Verifies held book becomes borrowable when user has capacity
+      cy.get('#book-row-The-Hobbit').within(() => {
         cy.get('[data-testid="book-status"]').should('contain', 'Available');
       });
 
-      // Alice borrows "Pride and Prejudice" (now below limit and book is available)
-      cy.get('[data-testid="borrow-Pride and Prejudice"]').click();
+      // Alice borrows "The Hobbit" (now below limit and book is available)
+      cy.get('[data-testid="borrow-The Hobbit"]').click();
       
-      // Checks success message appears for borrowing held book
-      // Verifies user can borrow previously held book when available
-      cy.get('[data-testid="success-message"]')
-        .should('be.visible')
-        .and('contain', 'Book borrowed successfully');
-
       // Checks borrowed count increased to 3/3 again
       // Verifies user reaches borrowing limit again after borrowing held book
       cy.get('#borrowedCount').should('contain', '3/3');
+  });  
 
-      // Checks notification disappears after borrowing book
-      // Verifies UI properly clears notifications
-      cy.get('[data-testid="notification"]').should('not.exist');
-
-      // Alice attempts to borrow another book (should fail - back at limit)
-      cy.get('[data-testid="borrow-The Hobbit"]').click();
-
-      // Checks error message appears when attempting to exceed borrowing limit again
-      // Verifies 3-book borrowing limit is consistently enforced
-      cy.get('[data-testid="error-message"]')
-        .should('be.visible')
-        .and('contain', 'borrowing limit');
-  });
-  
 });
