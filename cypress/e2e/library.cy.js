@@ -8,23 +8,23 @@ describe('Library Book Management', () => {
         cy.visit('http://localhost:3000');
     });
 
-    it('should allow one user to borrow a book, making it unavailable to others, then available again after return (A1_scenario)', () => {
+    it('Should allow one user to borrow a book, making it unavailable to others, then available again after return (A1_scenario)', () => {
         // Login as Alice
         cy.login('alice', "pass123");// custom command
 
-        // Verify we navigated to the library page after login
-        // This confirms the login redirected to the correct page
+        // Checks URL contains '/library'
+        // Confirms login redirect works to the main library page
         cy.url().should('include', '/library');
 
-        // Verify Alice is logged in
-        // This confirms successful authentication and session establishment
+        // Checks welcome message contains Alice's name
+        // Confirms user authentication works for first user in borrow-return cycle
         cy.get('[data-testid="welcome-message"]')
           .should('be.visible')
           .and('contain', 'Welcome back')
           .and('contain', 'alice');
 
-        // Verify "Harry Potter" is available
-        // This checks the initial state before borrowing
+        // Checks Harry Potter shows as "Available" initially
+        // Confirms book starts in available state before any borrowing occurs
         cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Available');
         });
@@ -32,27 +32,32 @@ describe('Library Book Management', () => {
         // Alice borrows "Harry Potter"
         cy.get('[data-testid="borrow-Harry Potter"]').click();
 
-        // Verify success message appears
-        // This confirms the borrow operation was successful from the user's perspective
+        // Checks success message appears after borrowing
+        // Confirms borrow operation completes successfully for first user
         cy.get('[data-testid="success-message"]')
           .should('be.visible')
           .and('contain', 'Book borrowed successfully');
 
-        // Verify the book now shows as "Checked Out" in the catalogue
-        // This demonstrates the book status changed after borrowing
+        // Checks book status updates to "Checked Out"
+        // Confirms borrowed book becomes unavailable to others
         cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Checked Out');
         });
 
-        // Verify the book appears in Alice's borrowed books section
-        // This confirms the book is associated with Alice's account
+        // Checks book title appears in Alice's borrowed list
+        // Verifies the borrowed book is associated with Alice's account
         cy.get('#borrowedBody').within(() => {
           cy.get('[data-testid="borrowed-book-title"]').should('contain', 'Harry Potter');
+        });
+
+        // Checks due date exists for the borrowed book
+        // Confirms system assigns a due date when book is borrowed
+        cy.get('#borrowedBody').within(() => {
           cy.get('[data-testid="book-due-date"]').should('exist');
         });
 
-        // Verify borrowed count increased to 1/3
-        // This checks that the borrowing limit counter updated correctly
+        // Check borrowed count increases to 1/3
+        // Confirms that the borrowing limit counter updated correctly
         cy.get('#borrowedCount').should('contain', '1/3');
 
         // Logout Alice
@@ -61,20 +66,21 @@ describe('Library Book Management', () => {
         // Login as Bob
         cy.login('bob', "pass456");
 
-        // Verify we navigated to the library page after login
-        // This confirms Bob's login redirected to the correct page
+        // Checks URL contains '/library' for second user
+        // Ensures login works for second user testing unavailable book access
         cy.url().should('include', '/library');
 
-        // Verify Bob is logged in
-        // This confirms successful authentication and session establishment
+
+        // Checks welcome message contains Bob's name
+        // Confirms user authentication works for second user
         cy.get('[data-testid="welcome-message"]')
           .should('be.visible')
           .and('contain', 'Welcome back')
           .and('contain', 'bob');
 
 
-        // Verify Bob cannot borrow "Harry Potter" (it should show as Checked Out)
-        // This demonstrates that only one user can have a book at a time
+        // Checks book shows as "Checked Out" to second user
+        // Shows that borrowed book is unavailable to other users
         cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Checked Out');
         });
@@ -82,27 +88,27 @@ describe('Library Book Management', () => {
         // Bob attempts to borrow the unavailable book
         cy.get('[data-testid="borrow-Harry Potter"]').click();
 
-        // Verify error message appears
-        // This shows the system prevents borrowing of unavailable books
+        // Checks error message appears when borrowing unavailable book
+        // Confirms system prevents multiple users from borrowing same book
         cy.get('[data-testid="error-message"]')
           .should('be.visible')
           .and('contain', 'unavailable');
 
-        // Verify hold option appears in the book's action column
-        // This confirms users are offered to place holds on unavailable books
         cy.get('#book-row-Harry-Potter').within(() => {
+          // Checks hold prompt appears for unavailable book
+          // Confirms users are offered to place holds on unavailable books
           cy.get('[data-testid="hold-prompt-Harry Potter"]').should('be.visible');
 
-          // Verify the borrow button is disabled
-          // This shows the button is visually present but not functional
+          // Checks borrow button is disabled for checked out book
+          // Shows the borrow button is visually there but not functional as the book is unavailable
           cy.get('[data-testid="borrow-disabled-Harry Potter"]').should('be.disabled');
 
-          // Bob clicks No to decline the hold
-          // This tests the user can decline placing a hold
+          // Bob clicks 'No' to decline the hold
           cy.get('[data-testid="hold-no-Harry Potter"]').click();
         });
 
-        // Verify the place hold offer disappears
+        // Checks hold prompt disappears after declining
+        // Confirms UI updates correctly and removes hold option after user declines
         cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="hold-prompt-Harry Potter"]').should('not.exist');
         });
@@ -113,12 +119,12 @@ describe('Library Book Management', () => {
         // Login back as Alice
         cy.login('alice', "pass123");
 
-        // Verify we navigated to the library page after login
-        // This confirms Alice's re-login redirected to the correct page
+        // Checks URL contains '/library' after first user's login
+        // Confirms Alice's re-login redirected to the correct page
         cy.url().should('include', '/library');
 
-        // Verify Alice is logged in
-        // This confirms successful authentication and session establishment
+        // Checks welcome message contains Alice's name again
+        // Confirms user can return to complete the borrow-return cycle
         cy.get('[data-testid="welcome-message"]')
           .should('be.visible')
           .and('contain', 'Welcome back')
@@ -127,28 +133,28 @@ describe('Library Book Management', () => {
         // Alice returns "Harry Potter"
         cy.get('[data-testid="return-Harry Potter"]').click();
 
-        // Verify return success message
-        // This confirms the return operation completed successfully
+        // Checks success message appears after returning book
+        // Confirms the return operation completed successfully
         cy.get('[data-testid="success-message"]')
           .should('be.visible')
           .and('contain', 'Book returned successfully');
 
-        // Verify the book is now Available again in the catalogue
-        // This demonstrates the book became available after return
+        // Checks book status returns to "Available"
+        // Confirms returned book becomes available to other users
         cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Available');
         });
 
-        // Verify the "No books currently borrowed" message is visible
-        // This confirms Alice has no borrowed books after returning
+        // Checks "No books borrowed" message appears
+        // Confirms Alice has no borrowed books after returning book (user's borrowed list updates)
         cy.get('#noBooksMessage').should('be.visible').and('contain', 'No books currently borrowed');
 
-        // Verify the borrowed table is hidden
-        // This validates the UI properly hides the table when no books are borrowed
+        // Checks borrowed table has 'hidden' class
+        // Confirms UI hides empty borrowed books section
         cy.get('#borrowedTable').should('have.class', 'hidden');
 
-        // Verify borrowed count decreased to 0/3
-        // This checks the borrowing limit counter updated after return
+        // Checks borrowed count decreased to 0/3
+        // Confirms the borrowing limit counter updated after return
         cy.get('#borrowedCount').should('contain', '0/3');
 
         // Logout Alice
@@ -157,19 +163,19 @@ describe('Library Book Management', () => {
         // Login as Bob again
         cy.login('bob', "pass456");
 
-        // Verify we navigated to the library page after login
-        // This confirms Bob's second login redirected to the correct page
+        // Checks URL contains '/library' after Bob's second login
+        // Ensures second user can login to test book availability after return
         cy.url().should('include', '/library');
 
-        // Verify Bob is logged in
-        // This confirms successful authentication and session establishment
+        // Checks welcome message contains Bob's name again
+        // Confirms second user session works for final borrow attempt
         cy.get('[data-testid="welcome-message"]')
           .should('be.visible')
           .and('contain', 'Welcome back')
           .and('contain', 'bob');
 
-        // Verify Bob can now see "Harry Potter" as Available
-        // This confirms the book is available to other users after return
+        // Checks Bob can now see "Harry Potter" as Available
+        // Confirms the book is available to other users after return
         cy.get('#book-row-Harry-Potter').within(() => {
           cy.get('[data-testid="book-status"]').should('contain', 'Available');
         });
@@ -177,21 +183,24 @@ describe('Library Book Management', () => {
         // Bob successfully borrows the book
         cy.get('[data-testid="borrow-Harry Potter"]').click();
 
-        // Verify Bob's success message
-        // This confirms Bob can borrow the book after Alice returned it
+        // Checks Bob's success message after borrowing
+        // Confirms Bob can borrow the book after Alice returned it
         cy.get('[data-testid="success-message"]')
           .should('be.visible')
           .and('contain', 'Book borrowed successfully');
 
-        // Verify the book appears in Bob's borrowed books section
-        // This validates the complete cycle
         cy.get('#borrowedBody').within(() => {
+          // Checks the book appears in Bob's borrowed books section
+          // Verifies second user can borrow book after it's returned
           cy.get('[data-testid="borrowed-book-title"]').should('contain', 'Harry Potter');
+          
+          // Checks due date exists for Bob's borrowed book
+          // Confirms system assigns due date to second user's borrowed book
           cy.get('[data-testid="book-due-date"]').should('exist');
         });
 
-        // Verify Bob's borrowed count is 1/3
-        // This confirms the borrowing counter is tracking Bob's loans correctly
+        // Checks borrowed counter shows 1/3 for second user
+        // Confirms the borrowing counter is tracking Bob's borrows correctly
         cy.get('#borrowedCount').should('contain', '1/3');
     });
 
