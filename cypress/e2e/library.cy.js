@@ -57,7 +57,7 @@ describe('Library Book Management', () => {
       });
 
       // Check borrowed count increases to 1/3
-      // Verifies that the borrowing limit counter updated correctly
+      // Verifies the borrowing limit counter updated correctly
       cy.get('#borrowedCount').should('contain', '1/3');
 
       // Logout Alice
@@ -93,7 +93,7 @@ describe('Library Book Management', () => {
         .and('contain', 'unavailable');
 
       cy.get('#book-row-Harry-Potter').within(() => {
-        // Checks hold prompt appears for unavailable book
+        // Checks hold prompt appears
         // Verifies users are offered to place holds on unavailable books
         cy.get('[data-testid="hold-prompt-Harry Potter"]').should('be.visible');
 
@@ -250,7 +250,7 @@ describe('Library Book Management', () => {
         .should('be.visible')
         .and('contain', 'unavailable');
 
-      // Checks hold prompt appears for unavailable book
+      // Checks hold prompt appears
       // Verifies hold is offered when book is unavailable
       cy.get('[data-testid="hold-prompt-1984"]').should('be.visible');
       
@@ -302,15 +302,11 @@ describe('Library Book Management', () => {
         cy.get('[data-testid="hold-yes-1984"]').click();
       });
 
-      // Checks hold placement success message appears for third user
-      // Verifies hold system works for second user in queue
+      // Checks hold placement success message appears with queue position #2
+      // Verifies FIFO queue tracking maintains correct order for second user
       cy.get('[data-testid="success-message"]')
         .should('be.visible')
-        .and('contain', 'Hold placed successfully');
-        
-      // Checks hold message indicates position #2 in queue
-      // Verifies FIFO queue tracking maintains correct order
-      cy.get('[data-testid="success-message"]')
+        .and('contain', 'Hold placed successfully')
         .and('contain', 'position #2');
 
       // Logout Charlie
